@@ -1,5 +1,9 @@
 import { EqBand } from '../types/player';
-import { applyBeatEmphasis, synthesizeBeatSpectrum } from '../utils/playerLogic';
+import {
+  applyBeatEmphasis,
+  mapLogFrequencyBins,
+  synthesizeBeatSpectrum,
+} from '../utils/playerLogic';
 import { createSilentWavDataUrl } from './mediaSession';
 
 interface SynthVoice {
@@ -40,6 +44,9 @@ class AetherAudioEngine {
   private spatialMode = false;
   private rollingBassAvg = 0.2;
   private lastBeatPulse = 0;
+  private fftBuffer: Uint8Array<ArrayBuffer> | null = null;
+  private lastAnalysisMs = -1;
+  private cachedSpectrum: number[] = [];
 
   constructor() {
     this.localAudio = new Audio();
@@ -229,8 +236,11 @@ class AetherAudioEngine {
       this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
 
       this.analyser = this.ctx.createAnalyser();
-      this.analyser.fftSize = 128;
-      this.analyser.smoothingTimeConstant = 0.65;
+      this.analyser.fftSize = 512;
+      this.analyser.smoothingTimeConstant = 0.58;
+      this.analyser.minDecibels = -85;
+      this.analyser.maxDecibels = -10;
+      this.fftBuffer = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
 
       this.eqNodes = this.currentBands.map((band, index) => {
         const filter = this.ctx!.createBiquadFilter();
@@ -243,13 +253,14 @@ class AetherAudioEngine {
         return filter;
       });
 
-      // Chain: eqNodes -> masterGain -> analyser -> destination
+      // Chain: eqNodes -> analyser -> masterGain -> destination
+      // Placing analyser before masterGain preserves full dynamic range at lower listening volumes.
       for (let i = 0; i < this.eqNodes.length - 1; i++) {
         this.eqNodes[i].connect(this.eqNodes[i + 1]);
       }
-      this.eqNodes[this.eqNodes.length - 1].connect(this.masterGain);
-      this.masterGain.connect(this.analyser);
-      this.analyser.connect(this.ctx.destination);
+      this.eqNodes[this.eqNodes.length - 1].connect(this.analyser);
+      this.analyser.connect(this.masterGain);
+      this.masterGain.connect(this.ctx.destination);
 
       // Connect localAudio element once
       try {
@@ -491,53 +502,74 @@ class AetherAudioEngine {
     return this.lastBeatPulse;
   }
 
+  private hasRealAnalyzableSource(): boolean {
+    if (this.synthVoices.length > 0) return true;
+    return (
+      this.activeAudio === this.localAudio &&
+      this.mediaSource !== null &&
+      !this.localAudio.paused &&
+      !this.localAudio.ended
+    );
+  }
+
+  private resampleSpectrum(source: number[], targetCount: number): number[] {
+    if (source.length === targetCount) return source;
+    if (source.length === 0) {
+      return Array.from({ length: targetCount }, () => 0.1);
+    }
+    const out: number[] = [];
+    const lastIdx = source.length - 1;
+    for (let i = 0; i < targetCount; i++) {
+      const exact = targetCount === 1 ? 0 : (i / (targetCount - 1)) * lastIdx;
+      const lo = Math.floor(exact);
+      const hi = Math.min(lastIdx, lo + 1);
+      const frac = exact - lo;
+      out.push(source[lo] * (1 - frac) + source[hi] * frac);
+    }
+    return out;
+  }
+
   public getFrequencySpectrum(barCount = 16, isPlaying = false, tick = 0): number[] {
     if (!isPlaying || this.volume <= 0.005) {
       this.lastBeatPulse = 0;
+      this.lastAnalysisMs = -1;
       return Array.from({ length: barCount }, () => (isPlaying ? 0.1 : 0.12));
     }
 
     const nowMs =
       typeof performance !== 'undefined' ? performance.now() : tick * 33;
 
-    if (this.analyser) {
-      const data = new Uint8Array(this.analyser.frequencyBinCount);
-      this.analyser.getByteFrequencyData(data);
-      const maxBin = Math.min(data.length - 1, 36);
-      const rawBins: number[] = [];
-      let energySum = 0;
-
-      for (let i = 0; i < barCount; i++) {
-        // Interpolate linearly across musical bins (0..36) so dense thin lines glide smoothly
-        const exactBin = (i / Math.max(1, barCount - 1)) * maxBin;
-        const lo = Math.floor(exactBin);
-        const hi = Math.min(maxBin, lo + 1);
-        const frac = exactBin - lo;
-        const interp = (data[lo] * (1 - frac) + data[hi] * frac) / 255;
-        energySum += interp;
-        rawBins.push(interp);
-      }
-
-      if (energySum > 0.45) {
-        // Blend real FFT magnitudes with rhythmic harmonic energy on sparse upper bins + transient beat punch
-        const synthShape = synthesizeBeatSpectrum(barCount, nowMs, this.volume);
-        const hybrid = rawBins.map((val, i) => {
-          const upperShare = i / Math.max(1, barCount - 1);
-          const blended = val * (0.94 - upperShare * 0.2) + synthShape[i] * (0.14 + upperShare * 0.24);
-          return Math.min(1, blended);
-        });
-        const emphasized = applyBeatEmphasis(hybrid, this.rollingBassAvg, this.volume);
-        this.rollingBassAvg = emphasized.nextAvgBass;
-        this.lastBeatPulse = emphasized.beatPulse;
-        return emphasized.levels;
-      }
+    // Share one analysis snapshot per ~16ms so multiple visualizers never double-mutate beat state
+    if (
+      this.cachedSpectrum.length > 0 &&
+      this.lastAnalysisMs >= 0 &&
+      nowMs - this.lastAnalysisMs < 16
+    ) {
+      return this.resampleSpectrum(this.cachedSpectrum, barCount);
     }
 
-    // Cross-origin YouTube / Spotify / un-CORSed HTTP stream: rhythmic 124-BPM beat spectrum
-    const beatLevels = synthesizeBeatSpectrum(barCount, nowMs, this.volume);
+    this.resumeContextIfNeeded();
+    const REAL_BANDS = 48;
+
+    if (this.analyser && this.fftBuffer && this.hasRealAnalyzableSource()) {
+      this.analyser.getByteFrequencyData(this.fftBuffer);
+      const sampleRate = this.ctx?.sampleRate || 44100;
+      const mapped = mapLogFrequencyBins(this.fftBuffer, REAL_BANDS, sampleRate);
+      const emphasized = applyBeatEmphasis(mapped, this.rollingBassAvg, this.volume);
+      this.rollingBassAvg = emphasized.nextAvgBass;
+      this.lastBeatPulse = emphasized.beatPulse;
+      this.cachedSpectrum = emphasized.levels;
+      this.lastAnalysisMs = nowMs;
+      return this.resampleSpectrum(this.cachedSpectrum, barCount);
+    }
+
+    // Cross-origin YouTube / un-CORSed HTTP stream cannot expose raw PCM FFT to Web Audio
+    const beatLevels = synthesizeBeatSpectrum(REAL_BANDS, nowMs, this.volume);
     const beatPhase = (nowMs % 484) / 484;
     this.lastBeatPulse = Math.round(Math.exp(-beatPhase * 5.2) * 1000) / 1000;
-    return beatLevels;
+    this.cachedSpectrum = beatLevels;
+    this.lastAnalysisMs = nowMs;
+    return this.resampleSpectrum(this.cachedSpectrum, barCount);
   }
 }
 

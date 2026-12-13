@@ -447,7 +447,7 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
         rafId = 0;
         return;
       }
-      if (timestamp - lastUpdate >= 48) {
+      if (timestamp - lastUpdate >= 24) {
         lastUpdate = timestamp;
         drawFrame();
       }

@@ -119,7 +119,7 @@ export const AlbumPlinth: React.FC<AlbumPlinthProps> = React.memo(
           rafId = 0;
           return;
         }
-        if (timestamp - lastUpdate >= 48) {
+        if (timestamp - lastUpdate >= 24) {
           lastUpdate = timestamp;
           drawFrame();
         }

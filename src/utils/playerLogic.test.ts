@@ -58,6 +58,7 @@ import {
   formatTime,
   getNextTrackIndex,
   getRgbBarColor,
+  mapLogFrequencyBins,
   getPrevTrackAction,
   groupTracksByAlbum,
   groupTracksByArtist,
@@ -826,6 +827,32 @@ test('applyBeatEmphasis detects sudden bass transients and pulses levels cleanly
   assert.ok(kick.beatPulse > 0.5);
   assert.ok(kick.nextAvgBass > 0.22);
   assert.ok(kick.levels[0] > calm.levels[0]);
+});
+
+test('mapLogFrequencyBins maps bass and treble peaks accurately and keeps silence flat', () => {
+  const silent = new Uint8Array(256);
+  const silentOut = mapLogFrequencyBins(silent, 24, 44100);
+  assert.equal(silentOut.length, 24);
+  assert.ok(silentOut.every((v) => v === 0));
+
+  // Pure low-bass spike around bin 1 (~86 Hz)
+  const bassOnly = new Uint8Array(256);
+  bassOnly[1] = 240;
+  const bassOut = mapLogFrequencyBins(bassOnly, 24, 44100);
+  assert.ok(bassOut[2] > 0.6);
+  assert.ok(bassOut[20] === 0);
+
+  // Pure high-treble spike around bin 140 (~12 kHz)
+  const trebleOnly = new Uint8Array(256);
+  trebleOnly[140] = 220;
+  const trebleOut = mapLogFrequencyBins(trebleOnly, 24, 44100);
+  assert.ok(trebleOut[2] === 0);
+  assert.ok(trebleOut[20] > 0.6 || trebleOut[21] > 0.6 || trebleOut[22] > 0.6);
+
+  // Silence during active playback keeps edge rails at rest instead of rippling
+  const silentEdge = computeEdgeSpectrumLevels([0, 0, 0, 0], 12, true, true, 5);
+  assert.ok(silentEdge.left.every((v) => v === 0.14));
+  assert.ok(silentEdge.right.every((v) => v === 0.14));
 });
 
 test('isEdgeSpectrumActive disables side speaker monitor whenever turned off even while playing', () => {

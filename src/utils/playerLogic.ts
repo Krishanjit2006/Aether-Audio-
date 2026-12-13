@@ -317,8 +317,9 @@ export function computeEdgeSpectrumLevels(
     }
 
     const boost = isMonitorActive ? 1.16 : 1.02;
-    const rippleL = (Math.sin(tick * 0.28 + i * 0.42) * 0.5 + 0.5) * 0.14;
-    const rippleR = (Math.cos(tick * 0.28 + i * 0.4 + 0.9) * 0.5 + 0.5) * 0.14;
+    const rippleScale = Math.min(1, rawEnergy * 2.4);
+    const rippleL = (Math.sin(tick * 0.28 + i * 0.42) * 0.5 + 0.5) * 0.14 * rippleScale;
+    const rippleR = (Math.cos(tick * 0.28 + i * 0.4 + 0.9) * 0.5 + 0.5) * 0.14 * rippleScale;
     const envelope = 1.04 - distFromCenter * 0.14;
 
     const valL = Math.max(0.14, Math.min(1, (rawEnergy * envelope + rippleL) * boost));
@@ -425,6 +426,55 @@ export function applyBeatEmphasis(
     nextAvgBass: Math.round(nextAvgBass * 10000) / 10000,
     beatPulse,
   };
+}
+
+/**
+ * Maps raw AnalyserNode FFT byte magnitudes onto perceptually spaced logarithmic
+ * frequency bands (roughly 45 Hz – 16 kHz) so bass, vocals, and cymbals track the music accurately.
+ */
+export function mapLogFrequencyBins(
+  fftBytes: ArrayLike<number>,
+  barCount: number,
+  sampleRate = 44100
+): number[] {
+  const count = Math.max(1, barCount);
+  const binCount = fftBytes.length;
+  if (binCount === 0) {
+    return Array.from({ length: count }, () => 0);
+  }
+
+  const nyquist = Math.max(1000, sampleRate / 2);
+  const minFreq = 45;
+  const maxFreq = Math.min(16000, nyquist * 0.92);
+  const logMin = Math.log10(minFreq);
+  const logMax = Math.log10(maxFreq);
+
+  const levels: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const f0 = Math.pow(10, logMin + (i / count) * (logMax - logMin));
+    const f1 = Math.pow(10, logMin + ((i + 1) / count) * (logMax - logMin));
+
+    const startBin = Math.max(0, Math.min(binCount - 1, Math.floor((f0 / nyquist) * binCount)));
+    const endBin = Math.max(startBin, Math.min(binCount - 1, Math.ceil((f1 / nyquist) * binCount)));
+
+    let peak = 0;
+    let sum = 0;
+    let n = 0;
+    for (let b = startBin; b <= endBin; b++) {
+      const v = Math.max(0, Math.min(255, fftBytes[b] ?? 0)) / 255;
+      if (v > peak) peak = v;
+      sum += v;
+      n++;
+    }
+    const avg = n > 0 ? sum / n : 0;
+    // Slight blend of peak and average keeps transients crisp without losing body
+    const combined = peak * 0.65 + avg * 0.35;
+    // Mild treble compensation because natural music energy rolls off above 4 kHz
+    const pos = count === 1 ? 0 : i / (count - 1);
+    const tilt = 1 + pos * 0.28;
+    levels.push(Math.round(Math.min(1, combined * tilt) * 1000) / 1000);
+  }
+  return levels;
 }
 
 export function isEdgeSpectrumActive(

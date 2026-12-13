@@ -120,7 +120,7 @@ export const EdgeRgbSpectrum: React.FC<EdgeRgbSpectrumProps> = React.memo(
           return;
         }
 
-        if (timestamp - lastUpdate >= 50) {
+        if (timestamp - lastUpdate >= 24) {
           lastUpdate = timestamp;
           renderFrame();
         }
