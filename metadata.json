@@ -1,0 +1,6 @@
+{
+  "name": "Aether Audio — 3D Hi-Res Music Player",
+  "description": "Tactile alabaster neumorphic 3D music player with custom audio upload, folder scanning, 5-band equalizer, live spectrum monitor, and full library navigation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,2562 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   1. Design Tokens (Aether Logo Palette — Dark Obsidian & Light Platinum)
+   ========================================================================== */
+:root,
+:root[data-theme='dark'] {
+  --logo-cyan: #22D3EE;
+  --logo-cyan-strong: #06B6D4;
+  --logo-gold: #F59E0B;
+  --logo-gold-soft: #FBBF24;
+  --logo-silver: #F4F7FB;
+
+  --page-bg:
+    radial-gradient(circle at 14% 16%, rgba(34, 211, 238, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 86% 84%, rgba(245, 158, 11, 0.16) 0%, transparent 48%),
+    linear-gradient(145deg, #060910 0%, #0B111E 52%, #070B13 100%);
+
+  --bg-chassis: linear-gradient(
+    145deg,
+    rgba(16, 24, 39, 0.92) 0%,
+    rgba(11, 17, 29, 0.94) 55%,
+    rgba(17, 24, 39, 0.92) 100%
+  );
+  --plate-color: #131C2E;
+  --plate-strong: #19243A;
+  --plate-border: rgba(56, 189, 248, 0.24);
+  --chassis-gloss: linear-gradient(
+    130deg,
+    rgba(34, 211, 238, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 38%,
+    rgba(245, 158, 11, 0.08) 100%
+  );
+
+  --specular: rgba(148, 163, 184, 0.22);
+  --shadow-soft: rgba(0, 0, 0, 0.45);
+  --shadow-deep: rgba(0, 0, 0, 0.65);
+
+  --extrude-chassis:
+    0 28px 60px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(34, 211, 238, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  --extrude-pod:
+    0 12px 28px rgba(0, 0, 0, 0.48),
+    inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  --extrude-btn:
+    0 4px 12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  --extrude-sm:
+    0 2px 8px rgba(0, 0, 0, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+
+  --inset-well:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.62),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.08);
+  --inset-track:
+    inset 1.5px 2px 5px rgba(0, 0, 0, 0.65),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.08);
+
+  --btn-bg: linear-gradient(145deg, #1A253B 0%, #11192A 100%);
+  --btn-hover-bg: linear-gradient(145deg, #21304C 0%, #152035 100%);
+  --btn-border: rgba(148, 163, 184, 0.24);
+  --pod-bg: linear-gradient(145deg, #121B2E 0%, #0D1423 100%);
+  --deck-bg: linear-gradient(155deg, #121B2E 0%, #0D1423 100%);
+  --plinth-bg: linear-gradient(145deg, #182339 0%, #0F1727 100%);
+  --input-bg: #0A101B;
+  --input-border: #25344E;
+
+  /* Solid Opaque Surfaces for Android Shell, Menus, Popovers & Sheets */
+  --android-shell-bg: #070B13;
+  --android-bar-bg: #0E1524;
+  --android-card-bg: #121B2E;
+  --android-card-elevated: #182339;
+  --android-border: #213049;
+  --menu-surface-bg: #101828;
+  --menu-surface-card: #172236;
+  --menu-surface-border: #273856;
+  --menu-backdrop-dim: rgba(3, 6, 12, 0.72);
+
+  --accent-blue: #22D3EE;
+  --accent-blue-strong: #06B6D4;
+  --accent-grad: linear-gradient(90deg, #22D3EE 0%, #38BDF8 48%, #F59E0B 100%);
+  --active-surface: linear-gradient(135deg, #122B3F 0%, #1D253B 100%);
+  --active-border: rgba(34, 211, 238, 0.56);
+
+  --text-dark: #F4F7FB;
+  --text-muted: #CBD5E1;
+  --text-sub: #94A3B8;
+  --icon-dim: #94A3B8;
+  --icon-dark: #F4F7FB;
+
+  /* GooeyNav Tokens (Opaque Obsidian + Cyan/Gold Logo Rim) */
+  --gn-frame: #0F1726;
+  --gn-frame-edge: rgba(34, 211, 238, 0.26);
+  --gn-frame-highlight: rgba(245, 158, 11, 0.16);
+  --gn-frame-shadow:
+    0 10px 28px -8px rgba(0, 0, 0, 0.78),
+    0 2px 10px rgba(0, 0, 0, 0.5);
+  --gn-ink: #F4F7FB;
+  --gn-muted: #94A3B8;
+  --gn-pill: #22D3EE;
+  --gn-active-ink: #070A10;
+  --gn-pad: 5px;
+  --gn-gap: 2px;
+  --gn-font: 11px;
+  --gn-x: 8px;
+  --gn-y: 8px;
+}
+
+:root[data-theme='light'] {
+  --logo-cyan: #0284C7;
+  --logo-cyan-strong: #0369A1;
+  --logo-gold: #D97706;
+  --logo-gold-soft: #F59E0B;
+  --logo-silver: #0B1120;
+
+  --page-bg:
+    radial-gradient(circle at 16% 18%, rgba(14, 165, 233, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 84% 82%, rgba(245, 158, 11, 0.14) 0%, transparent 50%),
+    linear-gradient(145deg, #D9E4F0 0%, #EEF3FA 52%, #D4DFEC 100%);
+
+  --bg-chassis: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(241, 246, 253, 0.88) 52%,
+    rgba(252, 247, 238, 0.84) 100%
+  );
+  --plate-color: #EEF4FB;
+  --plate-strong: #FFFFFF;
+  --plate-border: #CBD8E8;
+  --chassis-gloss: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.12) 45%,
+    rgba(245, 158, 11, 0.08) 100%
+  );
+
+  --specular: rgba(255, 255, 255, 0.88);
+  --shadow-soft: rgba(58, 78, 128, 0.16);
+  --shadow-deep: rgba(45, 65, 110, 0.2);
+
+  --extrude-chassis:
+    0 24px 52px rgba(48, 66, 118, 0.18),
+    0 6px 18px rgba(14, 165, 233, 0.1),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.92);
+  --extrude-pod:
+    0 10px 24px rgba(58, 78, 132, 0.11),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.88);
+  --extrude-btn:
+    0 3px 10px rgba(58, 78, 132, 0.11),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  --extrude-sm:
+    0 2px 7px rgba(58, 78, 132, 0.09),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+
+  --inset-well:
+    inset 2px 2px 6px rgba(72, 92, 140, 0.2),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.72);
+  --inset-track:
+    inset 1.5px 2px 5px rgba(68, 88, 136, 0.2),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.68);
+
+  --btn-bg: linear-gradient(145deg, #FFFFFF 0%, #EDF3FA 100%);
+  --btn-hover-bg: linear-gradient(145deg, #FFFFFF 0%, #E3EEF9 100%);
+  --btn-border: #CBD8E8;
+  --pod-bg: linear-gradient(145deg, #F6F9FD 0%, #E9F0F8 100%);
+  --deck-bg: linear-gradient(155deg, #F6F9FD 0%, #E9F0F8 100%);
+  --plinth-bg: linear-gradient(145deg, #FFFFFF 0%, #EAF1FA 100%);
+  --input-bg: #FFFFFF;
+  --input-border: #C5D3E4;
+
+  /* Solid Opaque Surfaces for Android Shell, Menus, Popovers & Sheets */
+  --android-shell-bg: #EEF3F9;
+  --android-bar-bg: #FFFFFF;
+  --android-card-bg: #FFFFFF;
+  --android-card-elevated: #F3F7FC;
+  --android-border: #D2DFEE;
+  --menu-surface-bg: #FFFFFF;
+  --menu-surface-card: #F1F6FC;
+  --menu-surface-border: #C9D7E8;
+  --menu-backdrop-dim: rgba(15, 23, 42, 0.45);
+
+  --accent-blue: #0284C7;
+  --accent-blue-strong: #0369A1;
+  --accent-grad: linear-gradient(90deg, #0284C7 0%, #0EA5E9 50%, #D97706 100%);
+  --active-surface: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 100%);
+  --active-border: rgba(2, 132, 199, 0.45);
+
+  --text-dark: #0B1120;
+  --text-muted: #334155;
+  --text-sub: #475569;
+  --icon-dim: #475569;
+  --icon-dark: #0B1120;
+
+  /* GooeyNav Tokens (Opaque Crisp Platinum + Cyan/Gold Rim) */
+  --gn-frame: #FFFFFF;
+  --gn-frame-edge: rgba(2, 132, 199, 0.22);
+  --gn-frame-highlight: rgba(245, 158, 11, 0.14);
+  --gn-frame-shadow:
+    0 10px 26px -10px rgba(15, 23, 42, 0.22),
+    0 2px 8px rgba(15, 23, 42, 0.1);
+  --gn-ink: #0B1120;
+  --gn-muted: #475569;
+  --gn-pill: #0284C7;
+  --gn-active-ink: #FFFFFF;
+}
+
+.desk-wrapper[data-palette='sunset'] {
+  --accent-blue: #FB7185;
+  --accent-blue-strong: #E11D48;
+  --accent-grad: linear-gradient(90deg, #FB7185 0%, #F59E0B 55%, #A855F7 100%);
+  --active-border: rgba(244, 63, 94, 0.52);
+}
+
+.desk-wrapper[data-palette='deep-ocean'] {
+  --accent-blue: #22D3EE;
+  --accent-blue-strong: #06B6D4;
+  --accent-grad: linear-gradient(90deg, #22D3EE 0%, #38BDF8 50%, #F59E0B 100%);
+  --active-border: rgba(34, 211, 238, 0.54);
+}
+
+:root[data-theme='light'] .desk-wrapper[data-palette='deep-ocean'] {
+  --accent-blue: #0284C7;
+  --accent-blue-strong: #0369A1;
+  --accent-grad: linear-gradient(90deg, #0284C7 0%, #0EA5E9 52%, #D97706 100%);
+  --active-border: rgba(2, 132, 199, 0.48);
+}
+
+.desk-wrapper[data-palette='neon-pulse'] {
+  --accent-blue: #C084FC;
+  --accent-blue-strong: #9333EA;
+  --accent-grad: linear-gradient(90deg, #EC4899 0%, #A855F7 50%, #06B6D4 100%);
+  --active-border: rgba(168, 85, 247, 0.52);
+}
+
+.desk-wrapper[data-palette='aurora'] {
+  --accent-blue: #2DD4BF;
+  --accent-blue-strong: #0D9488;
+  --accent-grad: linear-gradient(90deg, #10B981 0%, #0EA5E9 55%, #F59E0B 100%);
+  --active-border: rgba(20, 184, 166, 0.52);
+}
+
+.desk-wrapper[data-palette='off'] {
+  --accent-blue: #94A3B8;
+  --accent-blue-strong: #64748B;
+  --accent-grad: linear-gradient(90deg, #64748B 0%, #94A3B8 100%);
+  --active-border: rgba(148, 163, 184, 0.48);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--page-bg);
+  background-attachment: fixed;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--text-dark);
+  padding: 24px 16px;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+#root {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   2. Base Layout & Ambient Glow
+   ========================================================================== */
+.desk-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
+  z-index: 1;
+}
+
+.rgb-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  z-index: 0;
+}
+
+.album-bg-wash {
+  position: absolute;
+  inset: -48px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(44px) saturate(1.1);
+  opacity: 0.34;
+  transform: scale(1.06);
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.rgb-orb {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  transition: transform 140ms linear, opacity 220ms ease;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.rgb-orb-primary {
+  width: 680px;
+  height: 680px;
+  bottom: -150px;
+  left: -130px;
+  opacity: 0.42;
+}
+
+.rgb-orb-secondary {
+  width: 620px;
+  height: 620px;
+  top: -140px;
+  right: -120px;
+  opacity: 0.36;
+}
+
+.rgb-orb-tertiary {
+  width: 560px;
+  height: 560px;
+  top: 20%;
+  left: 50%;
+  margin-left: -280px;
+  opacity: 0.3;
+}
+
+/* ==========================================================================
+   3. Translucent Glass Chassis & Tactile Buttons
+   ========================================================================== */
+.player-tablet {
+  width: 610px;
+  max-width: 100%;
+  background: var(--bg-chassis);
+  backdrop-filter: blur(10px) saturate(155%);
+  -webkit-backdrop-filter: blur(10px) saturate(155%);
+  border-radius: 42px;
+  padding: 20px 24px 24px;
+  box-shadow: var(--extrude-chassis);
+  border: 1.5px solid var(--plate-border);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.player-tablet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--chassis-gloss);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Dual-Edge Lag-Free RGB Frame Spectrum */
+.edge-rgb-spectrum {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.edge-rgb-spectrum.is-active {
+  opacity: 1;
+}
+
+.edge-rgb-rail {
+  position: absolute;
+  top: 52px;
+  bottom: 52px;
+  width: 24px;
+  contain: layout style paint;
+}
+
+.edge-rgb-rail-left {
+  left: -26px;
+}
+
+.edge-rgb-rail-right {
+  right: -26px;
+}
+
+.edge-rgb-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tactile-btn {
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: 13px;
+  color: var(--icon-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  box-shadow: var(--extrude-btn);
+  transition: transform 120ms ease, box-shadow 120ms ease, color 120ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.tactile-btn:hover {
+  background: var(--btn-hover-bg);
+  color: var(--text-dark);
+}
+
+.tactile-btn:active {
+  box-shadow: var(--inset-well);
+  transform: translateY(1px);
+}
+
+.tactile-btn.is-active {
+  background: var(--active-surface);
+  border: 1px solid var(--active-border);
+  box-shadow: var(--inset-well);
+  color: var(--accent-blue);
+}
+
+.btn-top {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 20;
+}
+
+.top-badge-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background: var(--plate-strong);
+  box-shadow: var(--extrude-sm);
+  border: 1px solid var(--plate-border);
+  user-select: none;
+}
+
+.top-status-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  opacity: 0.55;
+  transition: all 0.25s ease;
+}
+
+.is-audio-playing .top-status-indicator {
+  opacity: 1;
+  background: var(--accent-blue-strong);
+  box-shadow: 0 0 8px var(--accent-blue);
+}
+
+.top-badge-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-dark);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.top-badge-detail {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-left: 1px solid rgba(140, 160, 195, 0.45);
+  padding-left: 7px;
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   4. 3D Artwork Plinth & Track Meta
+   ========================================================================== */
+.album-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.album-plinth-tray {
+  width: 288px;
+  height: 288px;
+  background: var(--plinth-bg);
+  border-radius: 28px;
+  padding: 9px;
+  box-shadow:
+    0 16px 34px var(--shadow-soft),
+    inset 0 1.5px 2px var(--specular);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--plate-border);
+  position: relative;
+}
+
+.album-slab-3d {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 14px 26px rgba(35, 48, 68, 0.42),
+    0 6px 0 #202634,
+    0 7px 1px rgba(0, 0, 0, 0.3),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: opacity 0.22s ease-in-out, transform 0.28s ease;
+  overflow: hidden;
+}
+
+.album-slab-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    transparent 60%
+  );
+  pointer-events: none;
+  border-radius: 20px;
+}
+
+.spectrum-overlay {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(18, 28, 46, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track-meta {
+  text-align: center;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.title-pill-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.pill-spacer {
+  width: 37px;
+  height: 1px;
+  flex-shrink: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.song-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  letter-spacing: -0.015em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 360px;
+}
+
+.pill-heart-btn {
+  background: var(--plate-strong);
+  border: 1px solid var(--plate-border);
+  border-radius: 9999px;
+  padding: 5px 11px;
+  min-width: 38px;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  box-shadow: var(--extrude-sm);
+  color: var(--icon-dim);
+  transition: all 150ms ease;
+  flex-shrink: 0;
+}
+
+.pill-heart-btn:hover {
+  color: var(--accent-blue-strong);
+}
+
+.pill-heart-btn:active {
+  transform: scale(0.94);
+}
+
+.pill-heart-btn.is-liked {
+  background: var(--active-surface);
+  border: 1px solid var(--active-border);
+  box-shadow: var(--inset-well), 0 0 12px rgba(244, 63, 94, 0.25);
+  color: var(--accent-blue-strong);
+  animation: heartPulse 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes heartPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.artist-name {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: 3px;
+}
+
+.collection-name {
+  font-size: 0.74rem;
+  color: var(--text-sub);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   5. Timeline Scrubber & Machined Range Knobs
+   ========================================================================== */
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.time-readout {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: 42px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.groove-slot {
+  position: relative;
+  flex: 1;
+  height: 7px;
+  display: flex;
+  align-items: center;
+}
+
+.hardware-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: var(--inset-track);
+  outline: none;
+  cursor: pointer;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  position: relative;
+}
+
+.hardware-range::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--accent-blue) 0%,
+    var(--accent-blue-strong) var(--progress, 0%),
+    transparent var(--progress, 0%),
+    transparent 100%
+  );
+}
+
+.hardware-range::-moz-range-track {
+  height: 7px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--accent-blue) 0%,
+    var(--accent-blue-strong) var(--progress, 0%),
+    transparent var(--progress, 0%),
+    transparent 100%
+  );
+}
+
+.volume-range::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--accent-blue) 0%,
+    var(--accent-blue-strong) var(--progress, 100%),
+    transparent var(--progress, 100%),
+    transparent 100%
+  );
+  box-shadow: var(--inset-track);
+}
+
+.volume-range::-moz-range-track {
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: var(--inset-track);
+}
+
+.hardware-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 45deg,
+    #CAD5E2 0deg,
+    #FFFFFF 55deg,
+    #B8C6D6 120deg,
+    #FFFFFF 185deg,
+    #CBD7E5 240deg,
+    #FFFFFF 305deg,
+    #B8C6D6 360deg
+  );
+  box-shadow:
+    -2px -2px 5px var(--specular),
+    3px 4px 7px var(--shadow-deep),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  margin-top: -6.5px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  position: relative;
+  transition: transform 100ms ease;
+}
+
+.hardware-range:active::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+
+.hardware-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 45deg,
+    #CAD5E2 0deg,
+    #FFFFFF 55deg,
+    #B8C6D6 120deg,
+    #FFFFFF 185deg,
+    #CBD7E5 240deg,
+    #FFFFFF 305deg,
+    #B8C6D6 360deg
+  );
+  box-shadow:
+    -2px -2px 5px var(--specular),
+    3px 4px 7px var(--shadow-deep),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+/* ==========================================================================
+   6. Lower Console & Physical Controls
+   ========================================================================== */
+.main-lower-deck {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  gap: 16px;
+  align-items: stretch;
+  position: relative;
+  z-index: 1;
+}
+
+.left-console-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.volume-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 2px;
+}
+
+.btn-vol-end {
+  width: 34px;
+  height: 28px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.control-pod {
+  background: var(--pod-bg);
+  border-radius: 26px;
+  padding: 18px 14px 16px;
+  box-shadow: var(--extrude-pod);
+  border: 1px solid var(--plate-border);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.control-pod::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 23px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  pointer-events: none;
+}
+
+.transport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: relative;
+  z-index: 1;
+}
+
+.well-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--plate-color);
+  box-shadow: var(--inset-well);
+  border: 1px solid var(--plate-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-skip-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  box-shadow: var(--extrude-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-dark);
+  cursor: pointer;
+  outline: none;
+  transition: all 120ms ease;
+}
+
+.btn-skip-circle:hover {
+  color: var(--accent-blue);
+}
+
+.btn-skip-circle:active {
+  box-shadow: var(--inset-well);
+  transform: scale(0.94);
+}
+
+.btn-skip-circle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.hero-play-disc {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--plate-color);
+  border: 1.5px solid var(--plate-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  box-shadow:
+    0 8px 22px rgba(6, 182, 212, 0.2),
+    inset 0 1px 2px var(--specular);
+  transition: all 120ms ease;
+  flex-shrink: 0;
+}
+
+.hero-play-disc::before {
+  content: '';
+  position: absolute;
+  inset: 5.5px;
+  border-radius: 50%;
+  background: var(--pod-bg);
+  box-shadow: var(--inset-well);
+}
+
+.hero-play-disc::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-blue);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hero-disc-core {
+  position: relative;
+  z-index: 2;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  border: 1.5px solid var(--btn-border);
+  box-shadow: var(--extrude-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-dark);
+  transition: all 120ms ease;
+}
+
+.hero-play-disc:hover .hero-disc-core {
+  color: var(--accent-blue);
+}
+
+.hero-play-disc:active .hero-disc-core {
+  box-shadow: var(--inset-well);
+  transform: scale(0.96);
+}
+
+.hero-play-disc:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hero-play-disc:disabled .hero-disc-core {
+  transform: none;
+  box-shadow: var(--extrude-btn);
+}
+
+.pause-pill-bars {
+  display: flex;
+  gap: 6.5px;
+  align-items: center;
+  justify-content: center;
+}
+
+.pause-bar {
+  width: 5px;
+  height: 20px;
+  background: var(--accent-blue);
+  border-radius: 2.5px;
+}
+
+.secondary-matrix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.btn-matrix-sq {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border-radius: 11px;
+  box-shadow: var(--extrude-sm);
+  position: relative;
+}
+
+.btn-matrix-sq.is-active {
+  background: var(--active-surface);
+  border: 1px solid var(--active-border);
+  box-shadow: var(--inset-well);
+  color: var(--accent-blue);
+}
+
+/* Bottom Navigation Dock */
+.bottom-dock {
+  width: 100%;
+  background: var(--pod-bg);
+  border: 1px solid var(--plate-border);
+  border-radius: 16px;
+  box-shadow: var(--extrude-btn);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 4px;
+  position: relative;
+  z-index: 2;
+  gap: 2px;
+}
+
+.dock-active-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background: var(--active-surface);
+  border: 1px solid var(--active-border);
+  box-shadow: var(--inset-well);
+  pointer-events: none;
+  will-change: transform, width;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.dock-tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.61rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color 200ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+  flex: 1;
+  white-space: nowrap;
+}
+
+.dock-tab:hover {
+  color: var(--text-dark);
+}
+
+.dock-tab:active {
+  transform: scale(0.94);
+}
+
+.dock-tab svg {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-tab.is-active {
+  color: var(--accent-blue);
+}
+
+.dock-tab.is-active svg {
+  animation: dockIconPop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dockIconPop {
+  0% {
+    transform: scale(0.86) translateY(1px);
+  }
+  55% {
+    transform: scale(1.14) translateY(-1.5px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-active-indicator,
+  .dock-tab,
+  .dock-tab svg,
+  .web-deck-panel-enter,
+  .android-screen-view {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Desktop Web-Style Tab Panel Transition */
+.web-deck-panel-enter {
+  animation: webDeckPanelEnter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes webDeckPanelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Android App-Style Screen Transition */
+.android-screen-view {
+  animation: androidScreenEnter 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+@keyframes androidScreenEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Reusable Sliding Segmented Controls (Frosted glass 2D glide/spring — distinct from nav bar) */
+.seg-track {
+  position: relative;
+  padding: 3px;
+  border-radius: 13px;
+  background: rgba(15, 23, 38, 0.34);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 6px 18px -10px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme='light'] .seg-track {
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 6px 16px -10px rgba(15, 23, 42, 0.16);
+}
+
+.seg-track.is-pill {
+  border-radius: 999px;
+  padding: 2.5px;
+}
+
+.seg-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background: var(--active-surface);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  border: 1px solid var(--active-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 4px 14px -4px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  will-change: transform, width, height;
+}
+
+.seg-indicator.is-pill {
+  border-radius: 999px;
+}
+
+.seg-indicator.is-web {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.seg-indicator.is-app {
+  transition:
+    transform 340ms cubic-bezier(0.2, 1.3, 0.34, 1),
+    width 340ms cubic-bezier(0.2, 1.3, 0.34, 1),
+    height 340ms cubic-bezier(0.2, 1.3, 0.34, 1),
+    opacity 160ms ease;
+}
+
+.seg-option {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+  transition: color 200ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seg-option > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seg-option:hover {
+  color: var(--text-dark);
+}
+
+.seg-option.is-web:active {
+  transform: scale(0.96);
+}
+
+.seg-option.is-app:active {
+  transform: scale(0.92);
+}
+
+.seg-option.is-active {
+  color: var(--accent-blue);
+}
+
+.seg-option.is-active span {
+  animation: segLabelSettle 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seg-option.is-active svg {
+  animation: dockIconPop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes segLabelSettle {
+  0% {
+    transform: translateY(1px) scale(0.96);
+  }
+  60% {
+    transform: translateY(-0.5px) scale(1.03);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-indicator,
+  .seg-option,
+  .seg-option span,
+  .seg-option svg {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   7. Right Deck (Playlist / Artists / Albums / More) & Equalizer Bars
+   ========================================================================== */
+.playlist-deck {
+  background: var(--deck-bg);
+  border-radius: 26px;
+  padding: 14px 10px 14px 12px;
+  box-shadow: var(--extrude-pod);
+  border: 1px solid var(--plate-border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 332px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.playlist-deck.is-drag-over {
+  border-color: var(--accent-blue-strong);
+  box-shadow: var(--inset-well);
+}
+
+.playlist-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 0 2px;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.playlist-top-row h3 {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.playlist-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.add-music-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  padding: 0 5.5px;
+  height: 26px;
+  border-radius: 8px;
+  font: 600 0.62rem 'Plus Jakarta Sans', sans-serif;
+  white-space: nowrap;
+}
+
+.btn-list-opt {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.library-status {
+  min-height: 15px;
+  margin-bottom: 6px;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.64rem;
+  font-weight: 600;
+}
+
+.playlist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  contain: layout style;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 155, 175, 0.5) transparent;
+}
+
+.playlist-items::-webkit-scrollbar {
+  width: 4px;
+}
+
+.playlist-items::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px 0;
+}
+
+.playlist-items::-webkit-scrollbar-thumb {
+  background: rgba(140, 155, 175, 0.48);
+  border-radius: 9999px;
+}
+
+.track-item-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  height: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  transition: background 120ms ease;
+  background: transparent;
+  border-bottom: 1px solid rgba(160, 178, 200, 0.28);
+  position: relative;
+  border-radius: 10px;
+}
+
+.track-item-row:last-child {
+  border-bottom: none;
+}
+
+.track-item-row:hover:not(.is-active) {
+  background: var(--menu-surface-card);
+}
+
+.track-item-row.is-active {
+  background: var(--active-surface);
+  border: 1px solid var(--active-border);
+  border-radius: 11px;
+  box-shadow: var(--inset-well);
+  color: var(--text-dark);
+}
+
+.track-item-row.is-located {
+  border-color: var(--accent-blue);
+  box-shadow:
+    0 0 0 2px rgba(34, 211, 238, 0.35),
+    var(--inset-well);
+}
+
+.track-select-btn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  outline: none;
+}
+
+.track-lead-slot {
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.track-num-badge {
+  font-size: 0.72rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  width: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.track-item-row.is-active .track-num-badge {
+  color: var(--text-dark);
+}
+
+.eq-bars-group {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  width: 10px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.track-item-row.is-active .eq-bars-group {
+  display: flex;
+}
+
+.bar {
+  width: 2.2px;
+  background: var(--accent-blue);
+  border-radius: 1px;
+  height: 100%;
+  transform-origin: bottom center;
+  transform: scaleY(0.35);
+}
+.bar:nth-child(2) { transform: scaleY(0.75); }
+.bar:nth-child(3) { transform: scaleY(0.45); }
+
+.is-audio-playing .track-item-row.is-active .bar {
+  will-change: transform;
+}
+
+.is-audio-playing .track-item-row.is-active .bar:nth-child(1) {
+  animation: eqSmoothWave1 1.05s ease-in-out infinite alternate;
+}
+.is-audio-playing .track-item-row.is-active .bar:nth-child(2) {
+  animation: eqSmoothWave2 0.82s ease-in-out infinite alternate 0.15s;
+}
+.is-audio-playing .track-item-row.is-active .bar:nth-child(3) {
+  animation: eqSmoothWave3 0.94s ease-in-out infinite alternate 0.3s;
+}
+
+@keyframes eqSmoothWave1 {
+  0% { transform: scaleY(0.25); }
+  50% { transform: scaleY(0.95); }
+  100% { transform: scaleY(0.4); }
+}
+@keyframes eqSmoothWave2 {
+  0% { transform: scaleY(0.8); }
+  50% { transform: scaleY(0.3); }
+  100% { transform: scaleY(1); }
+}
+@keyframes eqSmoothWave3 {
+  0% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.35); }
+}
+
+.track-meta-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+
+.track-row-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-dark);
+  line-height: 1.25;
+  font-size: 0.77rem;
+}
+
+.track-row-artist {
+  font-size: 0.65rem;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+}
+
+.track-row-time {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.track-action-btn {
+  width: 26px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--icon-dim);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.track-action-btn:hover {
+  background: var(--menu-surface-card);
+  color: var(--text-dark);
+}
+
+/* Debossed Inset Search & Solid Logo-Themed Popover Panels */
+.debossed-input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 11px;
+  box-shadow: var(--inset-track);
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  outline: none;
+}
+
+.debossed-input::placeholder {
+  color: var(--text-sub);
+}
+
+.neumorphic-popover {
+  background: var(--menu-surface-bg);
+  border: 1.5px solid var(--menu-surface-border);
+  border-radius: 20px;
+  color: var(--text-dark);
+  box-shadow:
+    0 22px 48px var(--shadow-deep),
+    inset 0 1px 0 rgba(34, 211, 238, 0.16);
+}
+
+/* Accessibility & Touch Target Compliance */
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-blue-strong);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px 8px;
+  }
+  .player-tablet {
+    width: 100%;
+    padding: 18px 14px 24px;
+    border-radius: 32px;
+  }
+  .btn-top {
+    width: 36px;
+    height: 36px;
+  }
+  .top-actions {
+    gap: 5px;
+  }
+  .top-badge-capsule {
+    gap: 5px;
+    padding: 4px 10px;
+  }
+  .top-badge-label,
+  .top-badge-detail {
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+  .top-badge-detail {
+    padding-left: 5px;
+  }
+  .album-plinth-tray {
+    width: 268px;
+    height: 268px;
+  }
+  .main-lower-deck {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .playlist-deck {
+    height: 300px;
+  }
+  .rgb-orb-primary,
+  .rgb-orb-secondary,
+  .rgb-orb-tertiary {
+    width: 380px;
+    height: 380px;
+  }
+  .rgb-orb-tertiary {
+    margin-left: -190px;
+  }
+}
+
+@media (max-width: 680px) {
+  .edge-rgb-rail {
+    top: 48px;
+    bottom: 48px;
+    width: 12px;
+  }
+  .edge-rgb-rail-left {
+    left: 2px;
+  }
+  .edge-rgb-rail-right {
+    right: 2px;
+  }
+  .edge-rgb-canvas {
+    transform: scaleX(-1);
+  }
+}
+
+/* ==========================================================================
+   8. Android Native Music App Shell (Solid Opaque Logo-Themed Surfaces)
+   ========================================================================== */
+body.android-app-body {
+  padding: 0;
+  margin: 0;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  display: block;
+  background: var(--android-shell-bg);
+}
+
+body.android-app-body #root {
+  height: 100dvh;
+  display: block;
+}
+
+.desk-wrapper.is-android-app {
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: hidden;
+  background: var(--android-shell-bg);
+}
+
+.android-app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--android-shell-bg);
+  color: var(--text-dark);
+  user-select: none;
+  overflow: hidden;
+}
+
+.desk-wrapper.is-android-app .edge-rgb-spectrum {
+  z-index: 15;
+}
+
+.desk-wrapper.is-android-app .edge-rgb-rail {
+  top: calc(56px + env(safe-area-inset-top));
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  width: 8px;
+}
+
+.desk-wrapper.is-android-app .edge-rgb-rail-left {
+  left: 0;
+}
+
+.desk-wrapper.is-android-app .edge-rgb-rail-right {
+  right: 0;
+}
+
+.android-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+  min-height: calc(52px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--android-border);
+  background: var(--android-bar-bg);
+  box-shadow: 0 2px 10px var(--shadow-soft);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
+}
+
+.android-top-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--logo-cyan) 0%, transparent 45%, var(--logo-gold) 100%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.android-icon-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 110ms ease;
+}
+
+.android-icon-btn:hover {
+  background: var(--android-card-elevated);
+}
+
+.android-icon-btn:active {
+  transform: scale(0.92);
+  background: var(--android-card-elevated);
+}
+
+.android-icon-btn.is-active {
+  background: var(--active-surface);
+  border-color: var(--active-border);
+  color: var(--accent-blue);
+}
+
+.android-icon-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.android-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--android-shell-bg);
+}
+
+.android-now-playing {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.android-art-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.android-album-card {
+  width: min(74vw, 35dvh, 290px);
+  height: min(74vw, 35dvh, 290px);
+  border-radius: 26px;
+  position: relative;
+  overflow: hidden;
+  background: var(--android-card-bg);
+  border: 1.5px solid var(--android-border);
+  box-shadow:
+    0 20px 44px var(--shadow-deep),
+    0 0 0 1px rgba(34, 211, 238, 0.16);
+}
+
+.android-skip-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1px solid var(--android-border);
+  background: var(--android-card-elevated);
+  box-shadow: var(--extrude-btn);
+  color: var(--text-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 110ms ease, color 120ms ease, background 120ms ease;
+}
+
+.android-skip-btn:active {
+  transform: scale(0.93);
+}
+
+.android-skip-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.android-play-fab {
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  border: 2px solid var(--logo-cyan);
+  background: var(--android-card-elevated);
+  box-shadow:
+    0 12px 28px rgba(6, 182, 212, 0.26),
+    inset 0 1px 2px rgba(255, 255, 255, 0.16);
+  color: var(--logo-cyan);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.android-play-fab.is-playing {
+  background: linear-gradient(135deg, var(--logo-cyan) 0%, var(--logo-gold) 100%);
+  color: #070A10;
+  border-color: transparent;
+}
+
+.android-play-fab:active {
+  transform: scale(0.94);
+}
+
+.android-play-fab:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.android-screen-view {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 14px 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.android-scroll-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-bottom: 10px;
+}
+
+.android-track-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 4px 6px;
+  border-radius: 16px;
+  border-bottom: 1px solid var(--android-border);
+  transition: background 120ms ease;
+}
+
+.android-track-row.is-active {
+  background: var(--android-card-elevated);
+  border: 1px solid var(--active-border);
+}
+
+.android-card-solid {
+  background: var(--android-card-bg);
+  border: 1px solid var(--android-border);
+}
+
+.android-mini-player {
+  flex-shrink: 0;
+  background: var(--android-bar-bg);
+  border-top: 1px solid var(--android-border);
+  position: relative;
+  z-index: 18;
+}
+
+.android-bottom-nav-wrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+  background: var(--android-bar-bg);
+  border-top: 1px solid var(--android-border);
+  position: relative;
+  z-index: 20;
+}
+
+/* ==========================================================================
+   9. GooeyNav — Directional Liquid SDF Mobile Navigation Bar
+   ========================================================================== */
+.gooey-nav {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  font-size: var(--gn-font);
+  line-height: 1.2;
+}
+
+.gooey-nav--framed {
+  padding: var(--gn-pad);
+  border-radius: 999px;
+  background: var(--gn-frame);
+  box-shadow: var(--gn-frame-shadow);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.gooey-nav__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--gn-frame-edge),
+    inset 0 1px 0 var(--gn-frame-highlight);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.gooey-nav__scroll {
+  max-width: 100%;
+  overflow: visible;
+  scrollbar-width: none;
+}
+
+.gooey-nav__scroll.is-scrollable {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 999px;
+}
+
+.gooey-nav__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.gooey-nav__stage {
+  position: relative;
+  display: inline-block;
+  min-width: max-content;
+}
+
+.gooey-nav__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.gooey-nav__fallback {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  border-radius: 999px;
+  background: var(--gn-pill);
+  pointer-events: none;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gooey-nav__list {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--gn-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gooey-nav__list--active {
+  position: absolute;
+  inset: 0;
+  color: var(--gn-active-ink);
+  visibility: hidden;
+  clip-path: inset(100%);
+  pointer-events: none;
+}
+
+.gooey-nav__item {
+  display: flex;
+}
+
+.gooey-nav__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: var(--gn-y) var(--gn-x);
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--gn-muted);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gooey-nav__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 420px) {
+  .android-bottom-nav-wrap {
+    padding: 5px 4px calc(7px + env(safe-area-inset-bottom));
+  }
+  .gooey-nav {
+    --gn-pad: 4px;
+    --gn-gap: 1px;
+    --gn-font: 10.5px;
+    --gn-x: 7px;
+    --gn-y: 7px;
+  }
+}
+
+.gooey-nav__list--active .gooey-nav__link {
+  color: inherit;
+}
+
+.gooey-nav__item[data-active] .gooey-nav__link {
+  color: var(--gn-ink);
+}
+
+.gooey-nav__link:focus-visible {
+  outline: 2px solid var(--gn-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .gooey-nav__link:hover {
+    color: var(--gn-ink);
+  }
+}
+
+/* ==========================================================================
+   10. Logo-Themed Dark/Light Contrast Overrides for Shared Components
+   ========================================================================== */
+.theme-surface-solid {
+  background: var(--menu-surface-bg);
+  border-color: var(--menu-surface-border);
+  color: var(--text-dark);
+}
+
+.theme-card-solid {
+  background: var(--menu-surface-card);
+  border-color: var(--menu-surface-border);
+  color: var(--text-dark);
+}
+
+.theme-text-primary {
+  color: var(--text-dark);
+}
+
+.theme-text-secondary {
+  color: var(--text-muted);
+}
+
+.theme-text-muted {
+  color: var(--text-sub);
+}
+
+:root[data-theme='dark'] .neumorphic-popover .text-\[\#2A3444\],
+:root[data-theme='dark'] .neumorphic-popover .text-\[\#1E293B\],
+:root[data-theme='dark'] .neumorphic-popover .text-slate-900,
+:root[data-theme='dark'] .neumorphic-popover .text-slate-800,
+:root[data-theme='dark'] .android-app-shell .text-slate-900,
+:root[data-theme='dark'] .android-app-shell .text-slate-800,
+:root[data-theme='dark'] .playlist-deck .text-\[\#2A3444\],
+:root[data-theme='dark'] .playlist-deck .text-\[\#1E293B\],
+:root[data-theme='dark'] .playlist-deck .text-slate-900 {
+  color: #F4F7FB;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .text-\[\#334155\],
+:root[data-theme='dark'] .neumorphic-popover .text-\[\#455569\],
+:root[data-theme='dark'] .neumorphic-popover .text-\[\#586A7F\],
+:root[data-theme='dark'] .neumorphic-popover .text-\[\#64748B\],
+:root[data-theme='dark'] .neumorphic-popover .text-slate-700,
+:root[data-theme='dark'] .neumorphic-popover .text-slate-600,
+:root[data-theme='dark'] .neumorphic-popover .text-slate-500,
+:root[data-theme='dark'] .android-app-shell .text-slate-700,
+:root[data-theme='dark'] .android-app-shell .text-slate-600,
+:root[data-theme='dark'] .android-app-shell .text-slate-500,
+:root[data-theme='dark'] .playlist-deck .text-\[\#334155\],
+:root[data-theme='dark'] .playlist-deck .text-\[\#455569\],
+:root[data-theme='dark'] .playlist-deck .text-\[\#586A7F\],
+:root[data-theme='dark'] .playlist-deck .text-\[\#64748B\],
+:root[data-theme='dark'] .playlist-deck .text-slate-600,
+:root[data-theme='dark'] .playlist-deck .text-slate-500 {
+  color: #94A3B8;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .text-blue-700,
+:root[data-theme='dark'] .neumorphic-popover .text-blue-600,
+:root[data-theme='dark'] .android-app-shell .text-blue-700,
+:root[data-theme='dark'] .android-app-shell .text-blue-600,
+:root[data-theme='dark'] .playlist-deck .text-blue-700,
+:root[data-theme='dark'] .playlist-deck .text-blue-600 {
+  color: #22D3EE;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/35,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/40,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/45,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/50,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/55,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/60,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/65,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/70,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/75,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/80,
+:root[data-theme='dark'] .neumorphic-popover .bg-white\/95,
+:root[data-theme='dark'] .neumorphic-popover .bg-\[\#E4E9F0\],
+:root[data-theme='dark'] .android-app-shell .bg-white\/35,
+:root[data-theme='dark'] .android-app-shell .bg-white\/40,
+:root[data-theme='dark'] .android-app-shell .bg-white\/45,
+:root[data-theme='dark'] .android-app-shell .bg-white\/50,
+:root[data-theme='dark'] .android-app-shell .bg-white\/55,
+:root[data-theme='dark'] .android-app-shell .bg-white\/60,
+:root[data-theme='dark'] .android-app-shell .bg-white\/65,
+:root[data-theme='dark'] .android-app-shell .bg-white\/70,
+:root[data-theme='dark'] .android-app-shell .bg-white\/75,
+:root[data-theme='dark'] .playlist-deck .bg-white\/35,
+:root[data-theme='dark'] .playlist-deck .bg-white\/40,
+:root[data-theme='dark'] .playlist-deck .bg-white\/45,
+:root[data-theme='dark'] .playlist-deck .bg-white\/50,
+:root[data-theme='dark'] .playlist-deck .bg-white\/55,
+:root[data-theme='dark'] .playlist-deck .bg-white\/60,
+:root[data-theme='dark'] .playlist-deck .bg-white\/65,
+:root[data-theme='dark'] .playlist-deck .bg-white\/70,
+:root[data-theme='dark'] .playlist-deck .bg-white\/75 {
+  background-color: #172236;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .hover\:bg-white:hover,
+:root[data-theme='dark'] .neumorphic-popover .hover\:bg-white\/60:hover,
+:root[data-theme='dark'] .neumorphic-popover .hover\:bg-white\/70:hover,
+:root[data-theme='dark'] .neumorphic-popover .hover\:bg-white\/75:hover,
+:root[data-theme='dark'] .neumorphic-popover .hover\:bg-slate-100\/90:hover,
+:root[data-theme='dark'] .playlist-deck .hover\:bg-white:hover,
+:root[data-theme='dark'] .playlist-deck .hover\:bg-white\/50:hover,
+:root[data-theme='dark'] .playlist-deck .hover\:bg-white\/60:hover,
+:root[data-theme='dark'] .playlist-deck .hover\:bg-white\/65:hover,
+:root[data-theme='dark'] .playlist-deck .hover\:bg-white\/70:hover,
+:root[data-theme='dark'] .playlist-deck .hover\:bg-white\/80:hover,
+:root[data-theme='dark'] .android-app-shell .active\:bg-white\/60:active {
+  background-color: #1F2E49;
+}
+
+/* On Android, make ALL menu/card surfaces completely solid opaque (no transparency) in Light theme too */
+body.android-app-body .android-app-shell .bg-white\/35,
+body.android-app-body .android-app-shell .bg-white\/40,
+body.android-app-body .android-app-shell .bg-white\/45,
+body.android-app-body .android-app-shell .bg-white\/50,
+body.android-app-body .android-app-shell .bg-white\/55,
+body.android-app-body .android-app-shell .bg-white\/60,
+body.android-app-body .android-app-shell .bg-white\/65,
+body.android-app-body .android-app-shell .bg-white\/70,
+body.android-app-body .android-app-shell .bg-white\/75,
+body.android-app-body .neumorphic-popover .bg-white\/35,
+body.android-app-body .neumorphic-popover .bg-white\/40,
+body.android-app-body .neumorphic-popover .bg-white\/45,
+body.android-app-body .neumorphic-popover .bg-white\/50,
+body.android-app-body .neumorphic-popover .bg-white\/55,
+body.android-app-body .neumorphic-popover .bg-white\/60,
+body.android-app-body .neumorphic-popover .bg-white\/65,
+body.android-app-body .neumorphic-popover .bg-white\/70,
+body.android-app-body .neumorphic-popover .bg-white\/75,
+body.android-app-body .neumorphic-popover .bg-white\/95 {
+  background-color: var(--menu-surface-card);
+}
+
+body.android-app-body .neumorphic-popover {
+  background: var(--menu-surface-bg);
+}
+
+:root[data-theme='dark'] .neumorphic-popover .bg-\[\#D7E5F4\],
+:root[data-theme='dark'] .neumorphic-popover .bg-blue-50\/70,
+:root[data-theme='dark'] .neumorphic-popover .bg-blue-50\/75,
+:root[data-theme='dark'] .android-app-shell .bg-\[\#D7E5F4\],
+:root[data-theme='dark'] .android-app-shell .bg-\[\#D7E5F4\]\/80,
+:root[data-theme='dark'] .playlist-deck .bg-\[\#D7E5F4\] {
+  background-color: #103247;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .bg-emerald-50\/80,
+:root[data-theme='dark'] .android-app-shell .bg-emerald-50\/55,
+:root[data-theme='dark'] .playlist-deck .bg-emerald-50\/55 {
+  background-color: #0F2E28;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .bg-amber-50\/80 {
+  background-color: #2D220D;
+  color: #FBBF24;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .text-emerald-800,
+:root[data-theme='dark'] .neumorphic-popover .text-emerald-700,
+:root[data-theme='dark'] .android-app-shell .text-emerald-800,
+:root[data-theme='dark'] .android-app-shell .text-emerald-700,
+:root[data-theme='dark'] .playlist-deck .text-emerald-800 {
+  color: #34D399;
+}
+
+:root[data-theme='dark'] .neumorphic-popover .border-white\/70,
+:root[data-theme='dark'] .neumorphic-popover .border-white\/80,
+:root[data-theme='dark'] .neumorphic-popover .border-white\/85,
+:root[data-theme='dark'] .neumorphic-popover .border-white\/90,
+:root[data-theme='dark'] .neumorphic-popover .border-slate-300\/60,
+:root[data-theme='dark'] .neumorphic-popover .border-blue-200\/80,
+:root[data-theme='dark'] .neumorphic-popover .border-blue-300\/90,
+:root[data-theme='dark'] .android-app-shell .border-white\/75,
+:root[data-theme='dark'] .android-app-shell .border-white\/80,
+:root[data-theme='dark'] .android-app-shell .border-slate-300\/60,
+:root[data-theme='dark'] .playlist-deck .border-white\/75,
+:root[data-theme='dark'] .playlist-deck .border-white\/80,
+:root[data-theme='dark'] .playlist-deck .border-white\/85,
+:root[data-theme='dark'] .playlist-deck .border-slate-300\/60 {
+  border-color: #24334E;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   10. Aether Audio Logo Dual-Tone Palette (Electric Cyan × Solar Gold)
+   ========================================================================== */
+
+/* Dark Mode — Deep midnight navy infused with vibrant Cyan (left) & Gold (right) */
+:root[data-theme='dark'] .android-top-bar {
+  background: linear-gradient(108deg, #0b1f33 0%, #0d1526 52%, #24190c 100%);
+  border-bottom-color: rgba(34, 211, 238, 0.25);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme='dark'] .android-top-bar::after {
+  height: 2px;
+  background: linear-gradient(90deg, #22d3ee 0%, #38bdf8 34%, #f59e0b 78%, #fbbf24 100%);
+  opacity: 0.9;
+}
+
+:root[data-theme='dark'] .android-stage {
+  background:
+    radial-gradient(ellipse 75% 42% at 6% 12%, rgba(34, 211, 238, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 72% 40% at 96% 88%, rgba(245, 158, 11, 0.2) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 35% at 50% 48%, rgba(59, 130, 246, 0.11) 0%, transparent 72%),
+    var(--android-shell-bg);
+}
+
+:root[data-theme='dark'] .android-album-card {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#0c1424, #0c1424) padding-box,
+    linear-gradient(135deg, #22d3ee 0%, #3b82f6 48%, #f59e0b 100%) border-box;
+  box-shadow:
+    -10px 14px 36px rgba(34, 211, 238, 0.2),
+    10px 14px 36px rgba(245, 158, 11, 0.18),
+    0 20px 44px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='dark'] .android-card-solid {
+  background: linear-gradient(145deg, #101d32 0%, #0e1627 65%, #191614 100%);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(34, 211, 238, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.34);
+}
+
+:root[data-theme='dark'] .android-play-fab {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(135deg, #0c1f33 0%, #1c1a12 100%) padding-box,
+    linear-gradient(135deg, #22d3ee 0%, #fbbf24 100%) border-box;
+  color: #fde68a;
+  box-shadow:
+    -4px 6px 22px rgba(34, 211, 238, 0.32),
+    4px 6px 22px rgba(245, 158, 11, 0.28);
+}
+
+:root[data-theme='dark'] .android-play-fab.is-playing {
+  background: linear-gradient(135deg, #22d3ee 0%, #38bdf8 35%, #f59e0b 100%);
+  color: #060b14;
+  box-shadow:
+    -6px 8px 28px rgba(34, 211, 238, 0.42),
+    6px 8px 28px rgba(245, 158, 11, 0.38);
+}
+
+:root[data-theme='dark'] .android-skip-btn {
+  background: linear-gradient(145deg, #13253e 0%, #111c2e 100%);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #e0f2fe;
+}
+
+:root[data-theme='dark'] .tactile-btn.is-active,
+:root[data-theme='dark'] .android-icon-btn.is-active {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.24) 0%, rgba(245, 158, 11, 0.18) 100%);
+  border-color: rgba(34, 211, 238, 0.65);
+  color: #67e8f9;
+  box-shadow:
+    0 0 14px rgba(34, 211, 238, 0.18),
+    inset 0 1px 0 rgba(251, 191, 36, 0.22);
+}
+
+:root[data-theme='dark'] .android-mini-player {
+  background: linear-gradient(100deg, #0b1c2e 0%, #0e1628 55%, #22190c 100%);
+  border-top: 1.5px solid rgba(34, 211, 238, 0.38);
+}
+
+:root[data-theme='dark'] .android-bottom-nav-wrap {
+  background: linear-gradient(96deg, #091726 0%, #0b1220 52%, #1d150a 100%);
+  border-top: 1px solid rgba(245, 158, 11, 0.22);
+}
+
+:root[data-theme='dark'] .android-track-row.is-active {
+  background: linear-gradient(96deg, rgba(6, 182, 212, 0.2) 0%, rgba(15, 23, 42, 0.96) 58%, rgba(245, 158, 11, 0.16) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.52);
+}
+
+:root[data-theme='dark'] .neumorphic-popover {
+  border: 1.5px solid rgba(56, 189, 248, 0.34);
+  box-shadow:
+    -8px 14px 36px rgba(6, 182, 212, 0.14),
+    8px 14px 36px rgba(245, 158, 11, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.72);
+}
+
+/* Light Mode — Crisp alabaster infused with bright Sky Cyan (left) & Warm Amber Gold (right) */
+:root[data-theme='light'] .android-top-bar {
+  background: linear-gradient(108deg, #e0f7fc 0%, #ffffff 52%, #fef3c7 100%);
+  border-bottom-color: rgba(2, 132, 199, 0.22);
+}
+
+:root[data-theme='light'] .android-top-bar::after {
+  height: 2px;
+  background: linear-gradient(90deg, #06b6d4 0%, #0284c7 38%, #f59e0b 82%, #d97706 100%);
+  opacity: 0.9;
+}
+
+:root[data-theme='light'] .android-stage {
+  background:
+    radial-gradient(ellipse 72% 40% at 8% 12%, rgba(6, 182, 212, 0.16) 0%, transparent 65%),
+    radial-gradient(ellipse 68% 38% at 95% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 65%),
+    var(--android-shell-bg);
+}
+
+:root[data-theme='light'] .android-album-card {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #f59e0b 100%) border-box;
+  box-shadow:
+    -8px 14px 30px rgba(6, 182, 212, 0.18),
+    8px 14px 30px rgba(245, 158, 11, 0.18);
+}
+
+:root[data-theme='light'] .android-card-solid {
+  background: linear-gradient(145deg, #ffffff 0%, #f6fbff 60%, #fffaf0 100%);
+  border: 1px solid rgba(14, 165, 233, 0.24);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme='light'] .android-play-fab {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(135deg, #f0f9ff 0%, #fffbeb 100%) padding-box,
+    linear-gradient(135deg, #0284c7 0%, #f59e0b 100%) border-box;
+  color: #0369a1;
+  box-shadow:
+    -4px 8px 20px rgba(2, 132, 199, 0.22),
+    4px 8px 20px rgba(245, 158, 11, 0.22);
+}
+
+:root[data-theme='light'] .android-play-fab.is-playing {
+  background: linear-gradient(135deg, #06b6d4 0%, #0284c7 40%, #f59e0b 100%);
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .tactile-btn.is-active,
+:root[data-theme='light'] .android-icon-btn.is-active {
+  background: linear-gradient(135deg, #e0f7fc 0%, #fef3c7 100%);
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+:root[data-theme='light'] .android-mini-player {
+  background: linear-gradient(100deg, #e8f8fd 0%, #ffffff 55%, #fff8e6 100%);
+  border-top: 1.5px solid rgba(2, 132, 199, 0.3);
+}
+
+:root[data-theme='light'] .android-bottom-nav-wrap {
+  background: linear-gradient(96deg, #e9f8fc 0%, #ffffff 52%, #fef6e4 100%);
+  border-top: 1px solid rgba(217, 119, 6, 0.2);
+}
+
+:root[data-theme='light'] .android-track-row.is-active {
+  background: linear-gradient(96deg, #e0f7fc 0%, #ffffff 58%, #fef3c7 100%);
+  border: 1px solid rgba(2, 132, 199, 0.42);
+}
+
+/* Dual-Tone Scrubber & Range Fill Accent (Cyan → Gold) */
+input[type='range'].neumorphic-range,
+.progress-slider,
+.volume-slider {
+  accent-color: #06b6d4;
+}
+
+:root[data-theme='dark'] .slider-track-fill,
+:root[data-theme='dark'] .progress-fill,
+:root[data-theme='dark'] .android-mini-progress-fill {
+  background: linear-gradient(90deg, #22d3ee 0%, #38bdf8 45%, #f59e0b 100%) !important;
+}
+
+:root[data-theme='light'] .slider-track-fill,
+:root[data-theme='light'] .progress-fill,
+:root[data-theme='light'] .android-mini-progress-fill {
+  background: linear-gradient(90deg, #06b6d4 0%, #0284c7 45%, #f59e0b 100%) !important;
+}
+
+/* Desktop Tablet Frame dual-tone logo rim */
+:root[data-theme='dark'] .player-tablet {
+  border: 1.5px solid rgba(34, 211, 238, 0.28);
+  box-shadow:
+    -14px 18px 50px rgba(6, 182, 212, 0.14),
+    14px 18px 50px rgba(245, 158, 11, 0.12),
+    0 28px 80px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme='light'] .player-tablet {
+  border: 1.5px solid rgba(2, 132, 199, 0.2);
+  box-shadow:
+    -12px 16px 42px rgba(6, 182, 212, 0.12),
+    12px 16px 42px rgba(245, 158, 11, 0.12),
+    0 24px 60px rgba(15, 23, 42, 0.1);
+}
+
+
