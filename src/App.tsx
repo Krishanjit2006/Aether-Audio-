@@ -1490,7 +1490,7 @@ export default function App() {
     audioEngine.playTactileClick();
     setRgbPalette(palette);
     saveRgbPalette(palette);
-    setLibraryStatus(`RGB background: ${RGB_PALETTES[palette].name}`);
+    setLibraryStatus(`Theme: ${RGB_PALETTES[palette].name}`);
   }, []);
 
   const rememberOnlineList = useCallback((incoming: Track[]) => {

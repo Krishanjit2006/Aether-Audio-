@@ -268,7 +268,8 @@ test('cycleRgbPalette rotates through available RGB palettes', () => {
   assert.equal(cycleRgbPalette('sunset'), 'deep-ocean');
   assert.equal(cycleRgbPalette('deep-ocean'), 'neon-pulse');
   assert.equal(cycleRgbPalette('neon-pulse'), 'aurora');
-  assert.equal(cycleRgbPalette('aurora'), 'off');
+  assert.equal(cycleRgbPalette('aurora'), 'ember-gold');
+  assert.equal(cycleRgbPalette('ember-gold'), 'off');
   assert.equal(cycleRgbPalette('off'), 'sunset');
 });
 

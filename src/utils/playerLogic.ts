@@ -195,17 +195,18 @@ export function isSupportedAudioFilename(filename: string, mimeType = ''): boole
   return /\.(mp3|wav|ogg|m4a|aac|flac|opus|aiff|wma|webm)$/i.test(filename);
 }
 
-const PALETTE_CYCLE: Array<'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'off'> = [
+const PALETTE_CYCLE: Array<'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'ember-gold' | 'off'> = [
   'sunset',
   'deep-ocean',
   'neon-pulse',
   'aurora',
+  'ember-gold',
   'off',
 ];
 
 export function cycleRgbPalette(
-  current: 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'off'
-): 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'off' {
+  current: 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'ember-gold' | 'off'
+): 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'ember-gold' | 'off' {
   const idx = PALETTE_CYCLE.indexOf(current);
   return PALETTE_CYCLE[(idx + 1) % PALETTE_CYCLE.length];
 }
@@ -255,18 +256,19 @@ export function computeBeatAuraMetrics(
   };
 }
 
-const PALETTE_START_HUE: Record<'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'off', number> = {
+const PALETTE_START_HUE: Record<'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'ember-gold' | 'off', number> = {
   sunset: 340,
   'deep-ocean': 190,
   'neon-pulse': 305,
   aurora: 145,
+  'ember-gold': 28,
   off: 0,
 };
 
 export function getRgbBarColor(
   index: number,
   totalBars: number,
-  paletteId: 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'off' = 'sunset'
+  paletteId: 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'ember-gold' | 'off' = 'sunset'
 ): { start: string; end: string; hue: number } {
   const safeTotal = Math.max(1, totalBars);
   const clampedIdx = Math.max(0, Math.min(safeTotal - 1, index));

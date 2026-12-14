@@ -240,6 +240,13 @@
   --active-border: rgba(20, 184, 166, 0.52);
 }
 
+.desk-wrapper[data-palette='ember-gold'] {
+  --accent-blue: #F59E0B;
+  --accent-blue-strong: #D97706;
+  --accent-grad: linear-gradient(90deg, #FBBF24 0%, #F97316 55%, #DC2626 100%);
+  --active-border: rgba(245, 158, 11, 0.54);
+}
+
 .desk-wrapper[data-palette='off'] {
   --accent-blue: #94A3B8;
   --accent-blue-strong: #64748B;

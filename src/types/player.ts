@@ -60,7 +60,7 @@ export interface AlbumGroup {
   totalDuration: number;
 }
 
-export type RgbPaletteId = 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'off';
+export type RgbPaletteId = 'sunset' | 'deep-ocean' | 'neon-pulse' | 'aurora' | 'ember-gold' | 'off';
 
 export interface RgbPalette {
   id: RgbPaletteId;

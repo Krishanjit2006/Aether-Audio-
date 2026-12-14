@@ -101,9 +101,9 @@ export const TopHeader: React.FC<TopHeaderProps> = React.memo(
           type="button"
           className={`tactile-btn btn-top relative ${isPaletteOpen ? 'is-active' : ''}`}
           id="paletteBtn"
-          aria-label="RGB background palette"
+          aria-label="Themes"
           aria-expanded={isPaletteOpen}
-          title={`RGB Palette: ${RGB_PALETTES[rgbPalette].name}`}
+          title={`Theme: ${RGB_PALETTES[rgbPalette].name}`}
           onClick={onTogglePalette}
         >
           <Palette size={16} strokeWidth={2.3} />

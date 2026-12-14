@@ -55,6 +55,7 @@ export function getAmbientNavPillColor(
     'deep-ocean': { dark: '#38BDF8', light: '#2563EB' },
     'neon-pulse': { dark: '#C084FC', light: '#9333EA' },
     aurora: { dark: '#2DD4BF', light: '#0D9488' },
+    'ember-gold': { dark: '#FBBF24', light: '#D97706' },
   };
   return map[paletteId][theme];
 }

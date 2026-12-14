@@ -1784,7 +1784,7 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
 
               <div className="rounded-2xl p-3.5 bg-white/45 border border-white/80 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900">Ambient Background</span>
+                  <span className="text-xs font-bold text-slate-900">Themes</span>
                   <span className="text-xs font-medium text-slate-600">
                     {RGB_PALETTES[rgbPalette].name}
                   </span>
@@ -1793,7 +1793,7 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
                   variant="app"
                   layout="grid-3"
                   size="sm"
-                  ariaLabel="Ambient background palette"
+                  ariaLabel="Themes"
                   testId="android-palette-sliding"
                   value={rgbPalette}
                   onChange={(next) => onSelectRgbPalette(next)}

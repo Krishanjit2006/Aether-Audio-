@@ -379,12 +379,12 @@ export const MainMenuSheet: React.FC<MainMenuSheetProps> = ({
         )}
 
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold text-[#2A3444]">RGB Background Palette</span>
+          <span className="text-xs font-bold text-[#2A3444]">Themes</span>
           <SlidingSegmented
             variant={menuVariant}
             layout="grid-3"
             size="sm"
-            ariaLabel="RGB background palette"
+            ariaLabel="Themes"
             testId="menu-palette-segmented"
             value={rgbPalette}
             onChange={(next) => onSelectRgbPalette(next)}
@@ -578,12 +578,12 @@ export const RgbPalettePopover: React.FC<RgbPalettePopoverProps> = ({
     <div
       className="neumorphic-popover fixed inset-x-3 bottom-3 top-auto sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-14 sm:top-16 z-40 sm:w-60 p-3 flex flex-col gap-2 text-xs"
       role="dialog"
-      aria-label="RGB background palette"
+      aria-label="Themes"
     >
       <div className="flex items-center justify-between pb-1 border-b border-slate-300/60">
         <span className="font-bold text-[#2A3444] flex items-center gap-1.5">
           <Palette size={13} className="text-blue-600" />
-          Ambient RGB Glow
+          Themes
         </span>
         <button
           type="button"

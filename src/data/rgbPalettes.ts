@@ -5,6 +5,7 @@ export const RGB_PALETTE_ORDER: RgbPaletteId[] = [
   'deep-ocean',
   'neon-pulse',
   'aurora',
+  'ember-gold',
   'off',
 ];
 
@@ -48,6 +49,16 @@ export const RGB_PALETTES: Record<RgbPaletteId, RgbPalette> = {
       'rgba(99, 102, 241, 0.22)',
     ],
     accentHex: '#0D9488',
+  },
+  'ember-gold': {
+    id: 'ember-gold',
+    name: 'Ember Gold',
+    colors: [
+      'rgba(245, 158, 11, 0.34)',
+      'rgba(234, 88, 12, 0.28)',
+      'rgba(220, 38, 38, 0.22)',
+    ],
+    accentHex: '#D97706',
   },
   off: {
     id: 'off',

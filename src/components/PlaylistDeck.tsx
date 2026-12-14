@@ -995,7 +995,7 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
           {/* Ambient RGB Palette */}
           <div className="rounded-xl p-2.5 border border-white/80 bg-white/35 flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#2A3444]">RGB Background</span>
+              <span className="text-[11px] font-bold text-[#2A3444]">Themes</span>
               <span className="text-[10px] font-semibold text-[#64748B]">
                 {RGB_PALETTES[rgbPalette].name}
               </span>
@@ -1004,7 +1004,7 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
               variant="web"
               layout="grid-2"
               size="sm"
-              ariaLabel="RGB background palette"
+              ariaLabel="Themes"
               testId="deck-palette-segmented"
               value={rgbPalette}
               onChange={(next) => onSelectRgbPalette(next)}
