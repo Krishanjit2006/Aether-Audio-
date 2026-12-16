@@ -60,6 +60,9 @@ export function sanitizeTracksForStorage(tracks: Track[]): Track[] {
       ...(t.spotifyUri ? { spotifyUri: t.spotifyUri } : {}),
       ...(t.ytVideoId ? { ytVideoId: t.ytVideoId } : {}),
       ...(t.sourceKey ? { sourceKey: t.sourceKey } : {}),
+      ...(t.genre ? { genre: t.genre } : {}),
+      ...(t.year ? { year: t.year } : {}),
+      ...(t.notes ? { notes: t.notes } : {}),
       userAdded: t.userAdded ?? true,
       isOnline: Boolean(t.isOnline),
       liked: Boolean(t.liked),
@@ -162,6 +165,129 @@ export function removeTrackFromSavedPlaylist(
   });
 }
 
+export function reorderTracksInSavedPlaylist(
+  playlists: SavedPlaylist[],
+  playlistId: string,
+  fromId: string,
+  toIndex: number,
+  now = Date.now()
+): SavedPlaylist[] {
+  return playlists.map((p) => {
+    if (p.id !== playlistId) return p;
+    const fromIdx = p.tracks.findIndex((t) => t.id === fromId);
+    if (fromIdx === -1 || p.tracks.length <= 1) return p;
+    const clampedTo = Math.max(0, Math.min(p.tracks.length - 1, Math.trunc(toIndex)));
+    if (fromIdx === clampedTo) return p;
+    const nextTracks = [...p.tracks];
+    const [moved] = nextTracks.splice(fromIdx, 1);
+    nextTracks.splice(clampedTo, 0, moved);
+    return {
+      ...p,
+      tracks: nextTracks,
+      updatedAt: now,
+    };
+  });
+}
+
+export function updateSavedPlaylistMeta(
+  playlists: SavedPlaylist[],
+  playlistId: string,
+  patch: { name?: string; cover?: string },
+  now = Date.now()
+): SavedPlaylist[] {
+  return playlists.map((p) => {
+    if (p.id !== playlistId) return p;
+    const nextName =
+      typeof patch.name === 'string' && patch.name.trim()
+        ? patch.name.trim().slice(0, 64)
+        : p.name;
+    const hasCoverPatch = Object.prototype.hasOwnProperty.call(patch, 'cover');
+    const cleanCover =
+      hasCoverPatch && typeof patch.cover === 'string' && patch.cover.trim()
+        ? patch.cover.trim()
+        : undefined;
+    const next: SavedPlaylist = {
+      ...p,
+      name: nextName,
+      updatedAt: now,
+    };
+    if (hasCoverPatch) {
+      if (cleanCover) next.cover = cleanCover;
+      else delete next.cover;
+    }
+    return next;
+  });
+}
+
+export function applyTrackPatchToSavedPlaylists(
+  playlists: SavedPlaylist[],
+  trackId: string,
+  patch: Partial<Pick<Track, 'title' | 'artist' | 'collection' | 'cover' | 'genre' | 'year' | 'notes'>>
+): SavedPlaylist[] {
+  return playlists.map((p) => {
+    let changed = false;
+    const nextTracks = p.tracks.map((t) => {
+      if (t.id !== trackId) return t;
+      changed = true;
+      return { ...t, ...patch };
+    });
+    return changed ? { ...p, tracks: nextTracks } : p;
+  });
+}
+
+/**
+ * Selects up to 4 song cover photos in a deterministic random order for a playlist's
+ * default 2×2 album collage (stable across re-renders, no flickering).
+ */
+export function getPlaylistCollageCovers(
+  tracks: Track[],
+  seed: string,
+  fallbackCover = ''
+): string[] {
+  const uniqueCovers: string[] = [];
+  const seen = new Set<string>();
+  for (const t of tracks) {
+    const c = (t.cover || '').trim();
+    if (!c || seen.has(c)) continue;
+    seen.add(c);
+    uniqueCovers.push(c);
+  }
+
+  if (uniqueCovers.length === 0) {
+    return fallbackCover ? [fallbackCover] : [];
+  }
+  if (uniqueCovers.length === 1) {
+    return [uniqueCovers[0]];
+  }
+
+  // Seeded Mulberry32 PRNG based on playlist seed string
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  const rand = () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  // Fisher-Yates shuffle using seeded PRNG
+  const shuffled = [...uniqueCovers];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  // Always return 4 slots for a balanced 2×2 collage when 2+ covers exist
+  const result: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    result.push(shuffled[i % shuffled.length]);
+  }
+  return result;
+}
+
 export function loadSavedPlaylists(): SavedPlaylist[] {
   if (typeof localStorage === 'undefined') return [];
   try {
@@ -180,6 +306,7 @@ export function loadSavedPlaylists(): SavedPlaylist[] {
       valid.push({
         id: obj.id,
         name: obj.name.trim().slice(0, 64) || 'Saved Playlist',
+        ...(typeof obj.cover === 'string' && obj.cover.trim() ? { cover: obj.cover.trim() } : {}),
         tracks,
         createdAt: typeof obj.createdAt === 'number' ? obj.createdAt : Date.now(),
         updatedAt: typeof obj.updatedAt === 'number' ? obj.updatedAt : Date.now(),

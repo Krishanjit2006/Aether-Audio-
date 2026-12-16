@@ -88,6 +88,8 @@ import {
 } from './AndroidWidgetsPanel';
 import { PWAInstallButton } from './PWAInstallControl';
 import { SlidingSegmented } from './SlidingSegmented';
+import { PlaylistCoverThumb } from './PlaylistCoverThumb';
+import { useTrackReorder } from '../hooks/useTrackReorder';
 
 interface AndroidAppShellProps {
   activeTab: DockTab;
@@ -160,6 +162,7 @@ interface AndroidAppShellProps {
   onToggleTrackFavorite: (trackId: string) => void;
   onPlayNextTrack: (trackId: string) => void;
   onMoveTrack: (trackId: string, dir: -1 | 1) => void;
+  onReorderTrack: (trackId: string, toIndex: number) => void;
   onAddFiles: (files: FileList | File[], sourceLabel?: string) => void;
   onScanFolder: () => void;
   onSetOnlyFavorites: (val: boolean) => void;
@@ -190,6 +193,8 @@ interface AndroidAppShellProps {
   onClosePocketMode: () => void;
   onOpenCreatePlaylist: () => void;
   onOpenAddToPlaylist: (track: Track) => void;
+  onEditTrack?: (track: Track) => void;
+  onEditSavedPlaylist?: (playlist: SavedPlaylist) => void;
 }
 
 const ANDROID_TABS: Array<{ id: DockTab; label: string; icon: React.ReactNode }> = [
@@ -276,6 +281,7 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
     onToggleTrackFavorite,
     onPlayNextTrack,
     onMoveTrack,
+    onReorderTrack,
     onAddFiles,
     onScanFolder,
     onSetOnlyFavorites,
@@ -306,10 +312,13 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
     onClosePocketMode,
     onOpenCreatePlaylist,
     onOpenAddToPlaylist,
+    onEditTrack,
+    onEditSavedPlaylist,
   } = props;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
+  const playlistListRef = useRef<HTMLDivElement | null>(null);
   const monitorCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const monitorOverlayRef = useRef<HTMLDivElement | null>(null);
   const peakCapsRef = useRef<number[]>(Array(MONITOR_LINE_COUNT).fill(0.16));
@@ -490,6 +499,21 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
   const hasDurableTracks = useMemo(() => tracks.some((t) => isDurableTrack(t)), [tracks]);
   const hasCustomTracks = useMemo(() => tracks.some((t) => t.userAdded), [tracks]);
   const hasActiveFilter = Boolean(onlyFavorites || searchQuery.trim() || artistFilter || albumFilter);
+  const canReorder = !hasActiveFilter && visibleTracks.length > 1;
+  const {
+    dragState,
+    getRowStyle,
+    handlePointerDown: handleDragPointerDown,
+    handlePointerMove: handleDragPointerMove,
+    handlePointerUp: handleDragPointerUp,
+    handlePointerCancel: handleDragPointerCancel,
+    handleKeyDown: handleDragKeyDown,
+  } = useTrackReorder({
+    enabled: canReorder,
+    itemCount: visibleTracks.length,
+    containerRef: playlistListRef,
+    onReorder: onReorderTrack,
+  });
 
   const topTitle = getAndroidTopBarTitle(activeTab, tracks.length);
   const showMiniPlayer = shouldShowAndroidMiniPlayer(activeTab, tracks.length > 0);
@@ -1392,12 +1416,7 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
                             : 'border-white/75 bg-white/40'
                         }`}
                       >
-                        <div
-                          className="w-11 h-11 rounded-xl bg-cover bg-center shrink-0"
-                          style={{
-                            backgroundImage: `url("${pl.tracks[0]?.cover || DEFAULT_USER_MUSIC_COVER}")`,
-                          }}
-                        />
+                        <PlaylistCoverThumb playlist={pl} className="w-11 h-11 rounded-xl" />
                         {isEditing ? (
                           <form
                             className="flex-1 flex items-center gap-1.5 min-w-0"
@@ -1443,10 +1462,14 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
                             <button
                               type="button"
                               className="android-icon-btn !w-10 !h-10"
-                              aria-label={`Rename ${pl.name}`}
+                              aria-label={`Edit ${pl.name}`}
                               onClick={() => {
-                                setEditingPlaylistId(pl.id);
-                                setEditingName(pl.name);
+                                if (onEditSavedPlaylist) {
+                                  onEditSavedPlaylist(pl);
+                                } else {
+                                  setEditingPlaylistId(pl.id);
+                                  setEditingName(pl.name);
+                                }
                               }}
                             >
                               <Pencil size={15} />
@@ -1468,6 +1491,7 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
               </div>
             ) : (
               <div
+                ref={playlistListRef}
                 className="android-scroll-list"
                 id="playlistContainer"
                 role="listbox"
@@ -1510,15 +1534,17 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
                     )}
                   </div>
                 ) : (
-                  visibleTracks.map((track) => {
+                  visibleTracks.map((track, idx) => {
                     const isActive = track.id === currentTrack?.id;
+                    const isDragging = dragState.draggingId === track.id;
                     return (
                       <div
                         key={track.id}
                         data-track-id={track.id}
+                        style={getRowStyle(idx)}
                         role="option"
                         aria-selected={isActive}
-                        className={`android-track-row ${isActive ? 'is-active' : ''}`}
+                        className={`android-track-row ${isActive ? 'is-active' : ''} ${isDragging ? 'is-dragging' : ''}`}
                       >
                         <button
                           type="button"
@@ -1559,6 +1585,23 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
                             </div>
                           </div>
                         </button>
+
+                        {canReorder && (
+                          <button
+                            type="button"
+                            className={`track-drag-handle w-9 h-11 shrink-0 ${isDragging ? 'is-dragging' : ''}`}
+                            data-testid={`drag-handle-${track.id}`}
+                            aria-label={`Hold and drag to reorder ${track.title}`}
+                            title="Hold and drag up or down to reorder"
+                            onPointerDown={(e) => handleDragPointerDown(e, track.id, idx)}
+                            onPointerMove={handleDragPointerMove}
+                            onPointerUp={handleDragPointerUp}
+                            onPointerCancel={handleDragPointerCancel}
+                            onKeyDown={(e) => handleDragKeyDown(e, track.id, idx)}
+                          >
+                            <Menu size={17} strokeWidth={2.2} />
+                          </button>
+                        )}
 
                         <button
                           type="button"
@@ -2056,6 +2099,21 @@ export const AndroidAppShell: React.FC<AndroidAppShellProps> = React.memo((props
               <Heart size={16} fill={openTrackMenuTrack.liked ? '#2563EB' : 'none'} />
               <span>{openTrackMenuTrack.liked ? 'Remove from Favorites' : 'Favorite'}</span>
             </button>
+            {onEditTrack && (
+              <button
+                type="button"
+                role="menuitem"
+                data-testid="track-menu-edit-info"
+                className="flex items-center gap-3 h-11 px-3 rounded-xl font-semibold text-sm text-slate-900 active:bg-white/60 text-left"
+                onClick={() => {
+                  onEditTrack(openTrackMenuTrack);
+                  setOpenTrackMenuId(null);
+                }}
+              >
+                <Pencil size={16} />
+                <span>Edit Song Info</span>
+              </button>
+            )}
             {openTrackMenuTrack.isOnline && (
               <button
                 type="button"

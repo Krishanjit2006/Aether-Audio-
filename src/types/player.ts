@@ -28,6 +28,9 @@ export interface Track {
   liked?: boolean;
   sampleRate?: string;
   sourceKey?: string;
+  genre?: string;
+  year?: string;
+  notes?: string;
 }
 
 export type FreeMusicPlatform = 'all' | 'audius' | 'hearthis' | 'archive';
@@ -72,6 +75,7 @@ export interface RgbPalette {
 export interface SavedPlaylist {
   id: string;
   name: string;
+  cover?: string;
   tracks: Track[];
   createdAt: number;
   updatedAt: number;

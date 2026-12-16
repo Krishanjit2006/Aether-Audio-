@@ -3,6 +3,7 @@ import { Check, FolderPlus, HardDrive, ListPlus, Plus, Search, Wifi, X } from 'l
 import { DEFAULT_USER_MUSIC_COVER } from '../data/defaultTracks';
 import { SavedPlaylist, Track } from '../types/player';
 import { formatTime } from '../utils/playerLogic';
+import { PlaylistCoverThumb } from './PlaylistCoverThumb';
 
 interface PlaylistBuilderSheetProps {
   isOpen: boolean;
@@ -155,11 +156,7 @@ export const PlaylistBuilderSheet: React.FC<PlaylistBuilderSheetProps> = ({
                     }`}
                     onClick={() => onToggleTrackInPlaylist(pl.id, targetTrack)}
                   >
-                    <img
-                      src={pl.tracks[0]?.cover || DEFAULT_USER_MUSIC_COVER}
-                      alt=""
-                      className="w-10 h-10 rounded-lg object-cover shrink-0"
-                    />
+                    <PlaylistCoverThumb playlist={pl} className="w-10 h-10 rounded-lg" />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-bold text-[#2A3444] truncate">{pl.name}</div>
                       <div className="text-[11px] font-medium text-[#64748B] truncate">

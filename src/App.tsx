@@ -97,11 +97,27 @@ import {
   persistSavedPlaybackPosition,
   persistSavedPlaylists,
   removeRememberedOnlineTrack,
+  applyTrackPatchToSavedPlaylists,
   removeTrackFromSavedPlaylist,
   renameSavedPlaylist,
+  reorderTracksInSavedPlaylist,
   sanitizePlaybackPosition,
+  updateSavedPlaylistMeta,
   upsertSavedPlaylist,
 } from './utils/playlistStorage';
+import {
+  TrackMetaOverridesMap,
+  applyTrackMetaOverrides,
+  findTrackMetaOverride,
+  loadTrackMetaOverrides,
+  persistTrackMetaOverrides,
+  removeTrackMetaOverride,
+  upsertTrackMetaOverride,
+} from './utils/trackMetadata';
+import {
+  MetadataEditorSheet,
+  MetadataEditorTarget,
+} from './components/MetadataEditorSheet';
 import {
   clearAllLocalAudioTracks,
   deleteLocalAudioTrack,
@@ -122,6 +138,7 @@ import {
   isSupportedAudioFilename,
   parseFilenameMetadata,
   parseSideMonitorSetting,
+  reorderTracks,
   shouldClearFiltersForLocate,
   sortTracks,
   stepVolume,
@@ -462,22 +479,34 @@ export default function App() {
   const spotifyTokenRef = useRef<string | null>(null);
   spotifyTokenRef.current = spotifyToken;
 
-  const isAndroidOffline = isAndroidAppLayout && !isOnline;
-  const androidOfflineTracks = useMemo(
-    () => (isAndroidOffline ? filterOfflinePlayableTracks(tracks) : tracks),
-    [isAndroidOffline, tracks]
+  const [trackMetaOverrides, setTrackMetaOverrides] = useState<TrackMetaOverridesMap>(() =>
+    loadTrackMetaOverrides()
+  );
+  const [metadataEditorTarget, setMetadataEditorTarget] = useState<MetadataEditorTarget | null>(
+    null
   );
 
-  const effectiveTracks = isAndroidOffline ? androidOfflineTracks : tracks;
+  const decoratedTracks = useMemo(
+    () => applyTrackMetaOverrides(tracks, trackMetaOverrides),
+    [tracks, trackMetaOverrides]
+  );
+
+  const isAndroidOffline = isAndroidAppLayout && !isOnline;
+  const androidOfflineTracks = useMemo(
+    () => (isAndroidOffline ? filterOfflinePlayableTracks(decoratedTracks) : decoratedTracks),
+    [isAndroidOffline, decoratedTracks]
+  );
+
+  const effectiveTracks = isAndroidOffline ? androidOfflineTracks : decoratedTracks;
 
   const currentTrack = useMemo(() => {
     if (isAndroidOffline) {
-      const safeId = resolveOfflineCurrentTrackId(tracks, currentTrackId);
+      const safeId = resolveOfflineCurrentTrackId(decoratedTracks, currentTrackId);
       if (!safeId) return null;
       return androidOfflineTracks.find((t) => t.id === safeId) ?? androidOfflineTracks[0] ?? null;
     }
-    return tracks.find((t) => t.id === currentTrackId) ?? tracks[0] ?? null;
-  }, [isAndroidOffline, tracks, androidOfflineTracks, currentTrackId]);
+    return decoratedTracks.find((t) => t.id === currentTrackId) ?? decoratedTracks[0] ?? null;
+  }, [isAndroidOffline, decoratedTracks, androidOfflineTracks, currentTrackId]);
 
   const visibleTracks = useMemo(() => {
     let list = filterTracks(effectiveTracks, searchQuery, onlyFavorites);
@@ -573,6 +602,10 @@ export default function App() {
   useEffect(() => {
     persistRememberedOnlineTracks(rememberedOnlineTracks);
   }, [rememberedOnlineTracks]);
+
+  useEffect(() => {
+    persistTrackMetaOverrides(trackMetaOverrides);
+  }, [trackMetaOverrides]);
 
   // Persist current song timestamp continuously so reopening the app resumes at the exact second
   useEffect(() => {
@@ -1384,18 +1417,39 @@ export default function App() {
     [currentTrackId]
   );
 
-  const handleMoveTrack = useCallback((trackId: string, dir: -1 | 1) => {
-    audioEngine.playTactileClick();
-    setTracks((prev) => {
-      const idx = prev.findIndex((t) => t.id === trackId);
-      const nextIdx = idx + dir;
-      if (idx === -1 || nextIdx < 0 || nextIdx >= prev.length) return prev;
-      const copy = [...prev];
-      const [item] = copy.splice(idx, 1);
-      copy.splice(nextIdx, 0, item);
-      return copy;
-    });
-  }, []);
+  const handleMoveTrack = useCallback(
+    (trackId: string, dir: -1 | 1) => {
+      audioEngine.playTactileClick();
+      setSortBy('default');
+      setTracks((prev) => {
+        const idx = prev.findIndex((t) => t.id === trackId);
+        const nextIdx = idx + dir;
+        if (idx === -1 || nextIdx < 0 || nextIdx >= prev.length) return prev;
+        if (activePlaylistId) {
+          setSavedPlaylists((sp) =>
+            reorderTracksInSavedPlaylist(sp, activePlaylistId, trackId, nextIdx)
+          );
+        }
+        return reorderTracks(prev, trackId, nextIdx);
+      });
+    },
+    [activePlaylistId]
+  );
+
+  const handleReorderTrack = useCallback(
+    (trackId: string, toIndex: number) => {
+      audioEngine.playTactileClick();
+      setSortBy('default');
+      setTracks((prev) => reorderTracks(prev, trackId, toIndex));
+      if (activePlaylistId) {
+        setSavedPlaylists((prev) =>
+          reorderTracksInSavedPlaylist(prev, activePlaylistId, trackId, toIndex)
+        );
+      }
+      setLibraryStatus(`Moved song to position ${toIndex + 1}`);
+    },
+    [activePlaylistId]
+  );
 
   const handleClearCustomTracks = useCallback(() => {
     audioEngine.playTactileClick();
@@ -1820,6 +1874,115 @@ export default function App() {
     setSavedPlaylists((prev) => renameSavedPlaylist(prev, playlistId, nextName));
     setLibraryStatus(`Renamed playlist to "${nextName.trim()}"`);
   }, []);
+
+  const handleOpenEditTrack = useCallback(
+    (track: Track) => {
+      audioEngine.playTactileClick();
+      setMetadataEditorTarget({
+        kind: 'track',
+        track,
+        hasOverride: Boolean(findTrackMetaOverride(track, trackMetaOverrides)),
+      });
+    },
+    [trackMetaOverrides]
+  );
+
+  const handleOpenEditSavedPlaylist = useCallback((playlist: SavedPlaylist) => {
+    audioEngine.playTactileClick();
+    setMetadataEditorTarget({ kind: 'playlist', playlist });
+  }, []);
+
+  const handleSaveTrackMeta = useCallback(
+    (
+      track: Track,
+      patch: {
+        title: string;
+        artist: string;
+        collection: string;
+        cover: string;
+        genre: string;
+        year: string;
+        notes: string;
+      }
+    ) => {
+      audioEngine.playTactileClick();
+      setTrackMetaOverrides((prev) => upsertTrackMetaOverride(prev, track, patch));
+      setTracks((prev) =>
+        prev.map((t) =>
+          t.id === track.id
+            ? {
+                ...t,
+                title: patch.title,
+                artist: patch.artist,
+                collection: patch.collection,
+                cover: patch.cover,
+                genre: patch.genre,
+                year: patch.year,
+                notes: patch.notes,
+              }
+            : t
+        )
+      );
+      setSavedPlaylists((prev) =>
+        applyTrackPatchToSavedPlaylists(prev, track.id, {
+          title: patch.title,
+          artist: patch.artist,
+          collection: patch.collection,
+          cover: patch.cover,
+          genre: patch.genre,
+          year: patch.year,
+          notes: patch.notes,
+        })
+      );
+      if (track.isOnline) {
+        setRememberedOnlineTracks((prev) =>
+          prev.map((t) =>
+            t.id === track.id
+              ? {
+                  ...t,
+                  title: patch.title,
+                  artist: patch.artist,
+                  collection: patch.collection,
+                  cover: patch.cover,
+                  genre: patch.genre,
+                  year: patch.year,
+                  notes: patch.notes,
+                }
+              : t
+          )
+        );
+      }
+      if (track.sourceKey) {
+        updateLocalAudioTrackMeta({
+          ...track,
+          title: patch.title,
+          artist: patch.artist,
+          collection: patch.collection,
+          cover: patch.cover,
+          genre: patch.genre,
+          year: patch.year,
+          notes: patch.notes,
+        }).catch(() => {});
+      }
+      setLibraryStatus(`Saved info for "${patch.title}"`);
+    },
+    []
+  );
+
+  const handleResetTrackMeta = useCallback((track: Track) => {
+    audioEngine.playTactileClick();
+    setTrackMetaOverrides((prev) => removeTrackMetaOverride(prev, track));
+    setLibraryStatus(`Reset custom info for "${track.title}"`);
+  }, []);
+
+  const handleSavePlaylistMeta = useCallback(
+    (playlistId: string, patch: { name: string; cover: string }) => {
+      audioEngine.playTactileClick();
+      setSavedPlaylists((prev) => updateSavedPlaylistMeta(prev, playlistId, patch));
+      setLibraryStatus(`Updated playlist "${patch.name}"`);
+    },
+    []
+  );
 
   const handleDeleteSavedPlaylist = useCallback(
     (playlistId: string) => {
@@ -2493,6 +2656,7 @@ export default function App() {
             onToggleTrackFavorite={handleToggleTrackFavorite}
             onPlayNextTrack={handlePlayNextTrack}
             onMoveTrack={handleMoveTrack}
+            onReorderTrack={handleReorderTrack}
             onAddFiles={handleAddFiles}
             onScanFolder={handleScanFolder}
             onSetOnlyFavorites={handleSetOnlyFavorites}
@@ -2523,6 +2687,8 @@ export default function App() {
             onClosePocketMode={handleClosePocketMode}
             onOpenCreatePlaylist={handleOpenCreatePlaylist}
             onOpenAddToPlaylist={handleOpenAddToPlaylist}
+            onEditTrack={handleOpenEditTrack}
+            onEditSavedPlaylist={handleOpenEditSavedPlaylist}
           />
         </>
       ) : (
@@ -2655,6 +2821,7 @@ export default function App() {
             onToggleTrackFavorite={handleToggleTrackFavorite}
             onPlayNextTrack={handlePlayNextTrack}
             onMoveTrack={handleMoveTrack}
+            onReorderTrack={handleReorderTrack}
             onAddFiles={handleAddFiles}
             onScanFolder={handleScanFolder}
             onTogglePlaylistOpt={handleTogglePlaylistOpt}
@@ -2683,6 +2850,8 @@ export default function App() {
             onLoadRememberedOnline={handleLoadRememberedOnline}
             onShareTrack={handleShareTrack}
             onOpenCreatePlaylist={handleOpenCreatePlaylist}
+            onEditTrack={handleOpenEditTrack}
+            onEditSavedPlaylist={handleOpenEditSavedPlaylist}
             locateActiveNonce={locateActiveNonce}
           />
           </div>
@@ -2802,6 +2971,14 @@ export default function App() {
         }}
         onCreatePlaylist={handleCreateCustomPlaylist}
         onToggleTrackInPlaylist={handleToggleTrackInPlaylist}
+      />
+
+      <MetadataEditorSheet
+        target={metadataEditorTarget}
+        onClose={() => setMetadataEditorTarget(null)}
+        onSaveTrack={handleSaveTrackMeta}
+        onResetTrack={handleResetTrackMeta}
+        onSavePlaylist={handleSavePlaylistMeta}
       />
 
       <OfflineIndicator />

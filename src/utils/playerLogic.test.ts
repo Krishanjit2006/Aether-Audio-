@@ -66,6 +66,7 @@ import {
   isSupportedAudioFilename,
   parseFilenameMetadata,
   parseSideMonitorSetting,
+  reorderTracks,
   shouldClearFiltersForLocate,
   sortTracks,
   stepVolume,
@@ -99,16 +100,25 @@ import {
   addTracksToSavedPlaylist,
   createSavedPlaylistRecord,
   deleteSavedPlaylist,
+  getPlaylistCollageCovers,
   inferPlaylistSource,
   isOnlineTrackDurable,
   mergeRememberedOnlineTracks,
   removeRememberedOnlineTrack,
   removeTrackFromSavedPlaylist,
   renameSavedPlaylist,
+  reorderTracksInSavedPlaylist,
   sanitizePlaybackPosition,
   sanitizeTracksForStorage,
+  updateSavedPlaylistMeta,
   upsertSavedPlaylist,
 } from './playlistStorage';
+import {
+  applyTrackMetaOverride,
+  removeTrackMetaOverride,
+  sanitizeImageUrlInput,
+  upsertTrackMetaOverride,
+} from './trackMetadata';
 import {
   addDeletedScannedKeys,
   buildLocalFileKey,
@@ -232,6 +242,36 @@ test('sortTracks sorts by title, duration, and favorites', () => {
     sortTracks(sampleTracks, 'favorites').map((t) => t.liked),
     [true, true, false]
   );
+});
+
+test('reorderTracks moves songs up and down and clamps out-of-range indices', () => {
+  const startIds = sampleTracks.map((t) => t.id);
+  const movedDown = reorderTracks(sampleTracks, startIds[0], 2).map((t) => t.id);
+  assert.deepEqual(movedDown, [startIds[1], startIds[2], startIds[0]]);
+
+  const movedUp = reorderTracks(sampleTracks, startIds[2], 0).map((t) => t.id);
+  assert.deepEqual(movedUp, [startIds[2], startIds[0], startIds[1]]);
+
+  const clamped = reorderTracks(sampleTracks, startIds[0], 99).map((t) => t.id);
+  assert.deepEqual(clamped, [startIds[1], startIds[2], startIds[0]]);
+
+  assert.equal(reorderTracks(sampleTracks, 'missing', 1), sampleTracks);
+  assert.equal(reorderTracks(sampleTracks, startIds[1], 1), sampleTracks);
+
+  const pl = {
+    id: 'pl-1',
+    name: 'Custom',
+    tracks: [...sampleTracks],
+    createdAt: 1,
+    updatedAt: 1,
+    source: 'mixed' as const,
+  };
+  const updated = reorderTracksInSavedPlaylist([pl], 'pl-1', startIds[2], 0, 999);
+  assert.deepEqual(
+    updated[0].tracks.map((t) => t.id),
+    [startIds[2], startIds[0], startIds[1]]
+  );
+  assert.equal(updated[0].updatedAt, 999);
 });
 
 test('groupTracksByArtist and groupTracksByAlbum aggregate accurately', () => {
@@ -1294,4 +1334,104 @@ test('offlinePlayback allows only device-downloaded songs and rejects online/You
   assert.equal(resolveOfflineCurrentTrackId(all, 'local-2'), 'local-2');
   assert.equal(resolveOfflineCurrentTrackId([ytTrack, synthSample], 'yt-1'), null);
 });
+
+test('trackMetadata overrides and custom playlist cover photos persist cleanly', () => {
+  const baseTrack: Track = {
+    id: 'local-edit-1',
+    sourceKey: 'file:song.mp3:100',
+    title: 'Original Title',
+    artist: 'Original Artist',
+    collection: 'Original Album',
+    duration: 180,
+    cover: 'https://example.com/old.jpg',
+  };
+
+  let overrides = upsertTrackMetaOverride({}, baseTrack, {
+    title: 'My Custom Title',
+    artist: 'My Artist',
+    collection: 'My Album',
+    cover: 'data:image/jpeg;base64,/9j/4AAQ',
+    genre: 'Lo-Fi',
+    year: '2026',
+    notes: 'Road trip favorite',
+  });
+
+  const decorated = applyTrackMetaOverride(baseTrack, overrides);
+  assert.equal(decorated.title, 'My Custom Title');
+  assert.equal(decorated.artist, 'My Artist');
+  assert.equal(decorated.collection, 'My Album');
+  assert.equal(decorated.cover, 'data:image/jpeg;base64,/9j/4AAQ');
+  assert.equal(decorated.genre, 'Lo-Fi');
+  assert.equal(decorated.year, '2026');
+  assert.equal(decorated.notes, 'Road trip favorite');
+
+  // Safe image URL check rejects unsafe schemes
+  assert.equal(sanitizeImageUrlInput('javascript:alert(1)'), undefined);
+  assert.equal(sanitizeImageUrlInput('https://example.com/cover.png'), 'https://example.com/cover.png');
+
+  // Explicit cover removal clears original cover photo persistently
+  const removedCoverOverrides = upsertTrackMetaOverride(overrides, baseTrack, { cover: '' });
+  assert.equal(applyTrackMetaOverride(baseTrack, removedCoverOverrides).cover, '');
+
+  // Reset restores original
+  overrides = removeTrackMetaOverride(overrides, baseTrack);
+  assert.equal(applyTrackMetaOverride(baseTrack, overrides).title, 'Original Title');
+
+  // Playlist custom cover photo update & clear
+  const pl = {
+    id: 'pl-cover',
+    name: 'Road Trip',
+    tracks: [baseTrack],
+    createdAt: 1,
+    updatedAt: 1,
+    source: 'local' as const,
+  };
+  const withCover = updateSavedPlaylistMeta(
+    [pl],
+    'pl-cover',
+    { name: 'Night Drive', cover: 'data:image/jpeg;base64,abc123' },
+    500
+  );
+  assert.equal(withCover[0].name, 'Night Drive');
+  assert.equal(withCover[0].cover, 'data:image/jpeg;base64,abc123');
+  assert.equal(withCover[0].updatedAt, 500);
+
+  const cleared = updateSavedPlaylistMeta(withCover, 'pl-cover', { cover: '' }, 600);
+  assert.equal(cleared[0].cover, undefined);
+});
+
+test('getPlaylistCollageCovers builds a deterministic random 4-photo collage for custom playlists', () => {
+  const mk = (id: string, cover: string): Track => ({
+    id,
+    title: id,
+    artist: 'Artist',
+    collection: 'Album',
+    duration: 120,
+    cover,
+  });
+
+  // Empty -> fallback
+  assert.deepEqual(getPlaylistCollageCovers([], 'pl-empty', 'fallback.jpg'), ['fallback.jpg']);
+  // Single unique cover -> 1 photo
+  assert.deepEqual(
+    getPlaylistCollageCovers([mk('1', 'a.jpg'), mk('2', 'a.jpg')], 'pl-one', 'fallback.jpg'),
+    ['a.jpg']
+  );
+  // Two covers -> 4-slot 2x2 collage
+  const two = getPlaylistCollageCovers([mk('1', 'a.jpg'), mk('2', 'b.jpg')], 'pl-two');
+  assert.equal(two.length, 4);
+  assert.ok(two.includes('a.jpg') && two.includes('b.jpg'));
+
+  // Six distinct covers -> picks 4 distinct covers deterministically for same seed
+  const sixTracks = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg'].map((c, i) =>
+    mk(`t-${i}`, c)
+  );
+  const runA = getPlaylistCollageCovers(sixTracks, 'pl-mix-alpha');
+  const runB = getPlaylistCollageCovers(sixTracks, 'pl-mix-alpha');
+  assert.equal(runA.length, 4);
+  assert.equal(new Set(runA).size, 4);
+  assert.deepEqual(runA, runB);
+});
+
+
 

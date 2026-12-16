@@ -9,6 +9,7 @@ import {
   Globe,
   Heart,
   ListFilter,
+  Menu,
   MoreVertical,
   Pencil,
   Play,
@@ -35,6 +36,8 @@ import {
   groupTracksByArtist,
 } from '../utils/playerLogic';
 import { isDurableTrack } from '../utils/playlistStorage';
+import { useTrackReorder } from '../hooks/useTrackReorder';
+import { PlaylistCoverThumb } from './PlaylistCoverThumb';
 import { SlidingSegmented } from './SlidingSegmented';
 
 interface PlaylistDeckProps {
@@ -66,6 +69,7 @@ interface PlaylistDeckProps {
   onToggleTrackFavorite: (trackId: string) => void;
   onPlayNextTrack: (trackId: string) => void;
   onMoveTrack: (trackId: string, dir: -1 | 1) => void;
+  onReorderTrack: (trackId: string, toIndex: number) => void;
   onAddFiles: (files: FileList | File[], sourceLabel?: string) => void;
   onScanFolder: () => void;
   onTogglePlaylistOpt: () => void;
@@ -94,6 +98,8 @@ interface PlaylistDeckProps {
   onLoadRememberedOnline: () => void;
   onShareTrack?: (track: Track) => void;
   onOpenCreatePlaylist?: () => void;
+  onEditTrack?: (track: Track) => void;
+  onEditSavedPlaylist?: (playlist: SavedPlaylist) => void;
   locateActiveNonce?: number;
 }
 
@@ -125,6 +131,7 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
     onToggleTrackFavorite,
     onPlayNextTrack,
     onMoveTrack,
+    onReorderTrack,
     onAddFiles,
     onScanFolder,
     onTogglePlaylistOpt,
@@ -153,6 +160,8 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
     onLoadRememberedOnline,
     onShareTrack,
     onOpenCreatePlaylist,
+    onEditTrack,
+    onEditSavedPlaylist,
     locateActiveNonce = 0,
   }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -226,6 +235,21 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
   const hasActiveFilter = Boolean(
     onlyFavorites || searchQuery.trim() || artistFilter || albumFilter
   );
+  const canReorder = !hasActiveFilter && visibleTracks.length > 1;
+  const {
+    dragState,
+    getRowStyle,
+    handlePointerDown: handleDragPointerDown,
+    handlePointerMove: handleDragPointerMove,
+    handlePointerUp: handleDragPointerUp,
+    handlePointerCancel: handleDragPointerCancel,
+    handleKeyDown: handleDragKeyDown,
+  } = useTrackReorder({
+    enabled: canReorder,
+    itemCount: visibleTracks.length,
+    containerRef: playlistContainerRef,
+    onReorder: onReorderTrack,
+  });
 
   const headingLabel =
     activeTab === 'artists'
@@ -615,12 +639,7 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
                       : 'border-white/80 bg-white/40 hover:bg-white/70'
                   }`}
                 >
-                  <div
-                    className="w-9 h-9 rounded-lg bg-cover bg-center shrink-0 border border-white shadow-sm"
-                    style={{
-                      backgroundImage: `url("${pl.tracks[0]?.cover || DEFAULT_USER_MUSIC_COVER}")`,
-                    }}
-                  />
+                  <PlaylistCoverThumb playlist={pl} className="w-9 h-9 rounded-lg" />
                   {isEditing ? (
                     <form
                       className="flex-1 flex items-center gap-1 min-w-0"
@@ -688,11 +707,15 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
                       <button
                         type="button"
                         className="tactile-btn w-7 h-7 shrink-0"
-                        aria-label={`Rename ${pl.name}`}
-                        title="Rename playlist"
+                        aria-label={`Edit ${pl.name}`}
+                        title="Edit playlist name & photo"
                         onClick={() => {
-                          setEditingPlaylistId(pl.id);
-                          setEditingName(pl.name);
+                          if (onEditSavedPlaylist) {
+                            onEditSavedPlaylist(pl);
+                          } else {
+                            setEditingPlaylistId(pl.id);
+                            setEditingName(pl.name);
+                          }
                         }}
                       >
                         <Pencil size={11} />
@@ -764,15 +787,34 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
             visibleTracks.map((track, idx) => {
               const isActive = track.id === currentTrackId;
               const isMenuOpen = openTrackMenuId === track.id;
+              const isDragging = dragState.draggingId === track.id;
 
               return (
                 <div
                   key={track.id}
                   data-track-id={track.id}
-                  className={`track-item-row ${isActive ? 'is-active' : ''} ${locatedTrackId === track.id ? 'is-located' : ''}`}
+                  style={getRowStyle(idx)}
+                  className={`track-item-row ${isActive ? 'is-active' : ''} ${locatedTrackId === track.id ? 'is-located' : ''} ${isDragging ? 'is-dragging' : ''}`}
                   role="option"
                   aria-selected={isActive}
                 >
+                  {canReorder && (
+                    <button
+                      type="button"
+                      className={`track-drag-handle w-6 h-7 ${isDragging ? 'is-dragging' : ''}`}
+                      data-testid={`drag-handle-${track.id}`}
+                      aria-label={`Hold and drag to reorder ${track.title}`}
+                      title="Hold and drag up or down to reorder"
+                      onPointerDown={(e) => handleDragPointerDown(e, track.id, idx)}
+                      onPointerMove={handleDragPointerMove}
+                      onPointerUp={handleDragPointerUp}
+                      onPointerCancel={handleDragPointerCancel}
+                      onKeyDown={(e) => handleDragKeyDown(e, track.id, idx)}
+                    >
+                      <Menu size={13} strokeWidth={2.2} />
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     className="track-select-btn"
@@ -866,6 +908,21 @@ export const PlaylistDeck: React.FC<PlaylistDeckProps> = React.memo(
                         <Heart size={12} fill={track.liked ? '#2563EB' : 'none'} />
                         <span>{track.liked ? 'Unfavorite' : 'Favorite'}</span>
                       </button>
+                      {onEditTrack && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          data-testid={`edit-track-info-${track.id}`}
+                          className="flex items-center gap-2 px-2 py-1.5 rounded-lg font-semibold text-[#2A3444] hover:bg-white/70 text-left"
+                          onClick={() => {
+                            onEditTrack(track);
+                            setOpenTrackMenuId(null);
+                          }}
+                        >
+                          <Pencil size={12} />
+                          <span>Edit Info</span>
+                        </button>
+                      )}
                       {track.isOnline && onShareTrack && (
                         <button
                           type="button"

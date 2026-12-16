@@ -2566,4 +2566,50 @@ input[type='range'].neumorphic-range,
     0 24px 60px rgba(15, 23, 42, 0.1);
 }
 
+/* Playlist three-line drag handle & active drag state */
+.track-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 8px;
+  flex-shrink: 0;
+  transition: color 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+
+.track-drag-handle:hover {
+  color: var(--accent-blue);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.track-drag-handle:active,
+.track-drag-handle.is-dragging {
+  cursor: grabbing;
+  color: var(--accent-blue-strong);
+  background: rgba(34, 211, 238, 0.16);
+}
+
+.track-item-row.is-dragging,
+.android-track-row.is-dragging {
+  position: relative;
+  border-color: var(--active-border) !important;
+  box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.34), 0 0 0 1px var(--active-border) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:root[data-theme='dark'] .track-item-row.is-dragging,
+:root[data-theme='dark'] .android-track-row.is-dragging {
+  background: rgba(22, 33, 52, 0.94) !important;
+  box-shadow: 0 18px 34px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--active-border) !important;
+}
+
+
 

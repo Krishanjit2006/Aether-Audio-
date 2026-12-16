@@ -135,6 +135,17 @@ export function sortTracks(tracks: Track[], sortBy: SortOption): Track[] {
   }
 }
 
+export function reorderTracks(tracks: Track[], fromId: string, toIndex: number): Track[] {
+  const fromIdx = tracks.findIndex((t) => t.id === fromId);
+  if (fromIdx === -1 || tracks.length <= 1) return tracks;
+  const clampedTo = Math.max(0, Math.min(tracks.length - 1, Math.trunc(toIndex)));
+  if (fromIdx === clampedTo) return tracks;
+  const copy = [...tracks];
+  const [moved] = copy.splice(fromIdx, 1);
+  copy.splice(clampedTo, 0, moved);
+  return copy;
+}
+
 export function groupTracksByArtist(tracks: Track[]): ArtistGroup[] {
   const map = new Map<string, Track[]>();
   for (const track of tracks) {
